@@ -21,7 +21,7 @@
 
 ## What it does
 
-- **Dictate anywhere.** Hold **Right ⌥**, speak, and release to insert text at your cursor. Or switch to pressing once to start and again to stop. You can change the shortcut.
+- **Dictate anywhere.** Hold **Right ⌥**, speak, and release to insert text at your cursor. Or switch to pressing once to start and again to stop. You can change the shortcut, or add a mouse shortcut on the middle or a side button.
 - **Clean up natural speech.** Remove filler and false starts, add punctuation, and keep your meaning, tone, uncertainty and emphasis.
 - **Polish with Qwen4-35B-A3B on [Strata](https://github.com/Niko1221/Strata).** typeshit sends each transcript to the Strata server on this Mac, with thinking turned off.
 - **Start Strata only when needed.** If Strata is not running when you start dictating, typeshit starts it through Strata Menu.
@@ -64,13 +64,15 @@ To open Settings again, open **typeshit** from Applications or choose **Settings
 
 Pressing **Right ⌥** with another key, such as ⌥ E to type an accent, does not start dictation, so the key keeps working as Option. **Left ⌥** never starts dictation.
 
-To change the shortcut, click it in **General → Shortcut** and press the new combination. It needs ⌘, ⌥ or ⌃, unless it is an F-key or a right-hand modifier (⌥, ⌘, ⌃ or ⇧) pressed on its own. By default, **Recording mode** is **Hold to talk**: it records only while the shortcut is held, and a tap shorter than 0.3 seconds is ignored. Set it to **Press to toggle** to press once to start and again to stop.
+To change the shortcut, click it in **General → Keyboard shortcut** and press the new combination. It needs ⌘, ⌥ or ⌃, unless it is an F-key or a right-hand modifier (⌥, ⌘, ⌃ or ⇧) pressed on its own. By default, **Recording mode** is **Hold to talk**: it records only while the shortcut is held, and a tap shorter than 0.3 seconds is ignored. Set it to **Press to toggle** to press once to start and again to stop.
+
+To dictate with the mouse as well, choose a button in **General → Mouse shortcut**: the middle button, or the side button for Back or Forward. Hold it to record and release it to transcribe, the same as the keyboard shortcut, which keeps working. **Recording mode** applies to both. While a button is chosen, it starts only dictation: other apps no longer see it, so the Back button stops going back a page in your browser. Set **Mouse shortcut** to **Off** to give it back.
 
 If automatic insertion is unavailable, the result stays on your clipboard. Press **⌘V** to paste it. If Strata is not running yet or polishing fails, the original transcript is inserted.
 
 | Settings | What you can do |
 | --- | --- |
-| **General** | Check setup, enable Accessibility, and change the shortcut or recording mode. |
+| **General** | Check setup, enable Accessibility, and change the keyboard shortcut, mouse shortcut or recording mode. |
 | **Models** | Choose the speech model, select a language, see Strata's state, or edit the polishing prompt. |
 | **Vocabulary** | Save names, technical terms and phrases. |
 | **History** | Review and copy your latest 10 transcripts. |
@@ -107,6 +109,13 @@ Open **Models**. If Strata is starting, wait until the check mark appears. If it
 <summary>Right ⌥ does nothing</summary>
 
 typeshit needs Accessibility access to notice a modifier key pressed on its own. Enable it in **System Settings → Privacy & Security → Accessibility**. The shortcut also does not work while a password field is focused, because macOS hides key presses from other apps there.
+
+</details>
+
+<details>
+<summary>The mouse button does nothing</summary>
+
+typeshit needs Accessibility access to take over a mouse button. Enable it in **System Settings → Privacy & Security → Accessibility**. Mouse utilities can turn a button into a key press before typeshit sees it. If one manages your mouse, set the button back to its default there. If **Back button** does nothing on your mouse, try **Forward button**: some mice number their side buttons the other way.
 
 </details>
 

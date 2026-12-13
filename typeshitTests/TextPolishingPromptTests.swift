@@ -738,6 +738,21 @@ final class TextPolishingPromptTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testMouseButtonIsOffByDefaultAndPersists() {
+        withVocabularyDefaults { defaults in
+            let settings = AppSettings(defaults: defaults)
+            XCTAssertEqual(settings.dictationMouseButton, .off)
+            XCTAssertNil(settings.dictationMouseButton.buttonNumber)
+
+            settings.dictationMouseButton = .back
+            let reloaded = AppSettings(defaults: defaults)
+            XCTAssertEqual(reloaded.dictationMouseButton, .back)
+            XCTAssertEqual(reloaded.dictationMouseButton.buttonNumber, 3)
+            XCTAssertEqual(reloaded.dictationShortcut, .default, "The mouse button does not replace the shortcut")
+        }
+    }
+
     func testShortcutFromKeyPressRequiresACommandOptionOrControlModifier() throws {
         func keyDown(_ keyCode: Int, _ characters: String, _ flags: NSEvent.ModifierFlags) throws -> NSEvent {
             try XCTUnwrap(NSEvent.keyEvent(

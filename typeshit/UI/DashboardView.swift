@@ -79,7 +79,7 @@ struct DashboardView: View {
             environmentCheckCard
 
             SettingsCard {
-                settingRow("Shortcut", detail: settings.dictationMode.instructions) {
+                settingRow("Keyboard shortcut", detail: settings.dictationMode.instructions) {
                     ShortcutRecorder(settings: settings, appState: appState)
                 }
                 if !appState.shortcutError.isEmpty {
@@ -92,7 +92,29 @@ struct DashboardView: View {
                         .foregroundStyle(.orange)
                 }
                 Divider()
-                settingRow("Recording mode", detail: "Choose how the shortcut controls recording") {
+                settingRow("Mouse shortcut", detail: "Other apps no longer see the chosen button") {
+                    Picker("Mouse shortcut", selection: $settings.dictationMouseButton) {
+                        ForEach(DictationMouseButton.allCases) { button in
+                            Text(button.title).tag(button)
+                        }
+                    }
+                    .labelsHidden()
+                    .fixedSize()
+                    .accessibilityIdentifier("mouse-shortcut-picker")
+                }
+                if settings.dictationMouseButton != .off {
+                    if !appState.mouseButtonError.isEmpty {
+                        Text(appState.mouseButtonError)
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                    } else if !appState.accessibilityGranted {
+                        Text("The \(settings.dictationMouseButton.title.lowercased()) works once Accessibility access is allowed.")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                    }
+                }
+                Divider()
+                settingRow("Recording mode", detail: "Choose how the shortcuts control recording") {
                     Picker("Recording mode", selection: $settings.dictationMode) {
                         ForEach(DictationMode.allCases) { mode in
                             Text(mode.title).tag(mode)

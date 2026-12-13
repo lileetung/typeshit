@@ -65,11 +65,14 @@ final class AppState: ObservableObject {
     @Published private(set) var lastTranscript = ""
     @Published private(set) var accessibilityGranted = false {
         didSet {
-            // A modifier-only shortcut is watched with an event monitor, which
-            // is set up again once Accessibility access arrives.
-            if accessibilityGranted, !oldValue, !isHotKeySuspended, settings.dictationShortcut.isModifierOnly {
+            guard accessibilityGranted, !oldValue else { return }
+            // A modifier-only shortcut is watched with an event monitor and a
+            // mouse button with an event tap. Both work only with Accessibility
+            // access, so set them up again once it arrives.
+            if !isHotKeySuspended, settings.dictationShortcut.isModifierOnly {
                 registerHotKey(settings.dictationShortcut)
             }
+            registerMouseButton(settings.dictationMouseButton)
         }
     }
     @Published private(set) var audioLevel: Float = 0
@@ -84,6 +87,7 @@ final class AppState: ObservableObject {
     @Published private(set) var strataStartError = ""
     @Published private(set) var environmentStatus = EnvironmentStatus()
     @Published private(set) var shortcutError = ""
+    @Published private(set) var mouseButtonError = ""
 
     let settings: AppSettings
     let history = DictationHistoryStore()
@@ -95,6 +99,7 @@ final class AppState: ObservableObject {
 
     private let recorder = AudioRecorder()
     private let hotKey = GlobalHotKey()
+    private let mouseButton = MouseButtonTrigger()
     private let asr: QwenBridge
     private let polisher: TextPolisher
     private let strata: StrataClient
@@ -106,9 +111,11 @@ final class AppState: ObservableObject {
     private var automaticASRModelAttempts: Set<ASRModel> = []
     private var phaseResetTask: Task<Void, Never>?
     private var shortcutObserver: AnyCancellable?
+    private var mouseButtonObserver: AnyCancellable?
     private var isHotKeySuspended = false
     private var isStartingRecording = false
-    /// When the shortcut went down in hold mode; nil while it is not held.
+    /// When the shortcut or mouse button went down in hold mode; nil while
+    /// neither is held.
     private var holdStartedAt: Date?
     /// A hold that ended while the microphone was still starting.
     private var pendingHoldRelease: HoldRelease?
@@ -143,6 +150,11 @@ final class AppState: ObservableObject {
             .dropFirst()
             .removeDuplicates()
             .sink { [weak self] shortcut in self?.registerHotKey(shortcut) }
+        registerMouseButton(settings.dictationMouseButton)
+        mouseButtonObserver = settings.$dictationMouseButton
+            .dropFirst()
+            .removeDuplicates()
+            .sink { [weak self] button in self?.registerMouseButton(button) }
         refreshEnvironment(autoInstallManagedComponents: true)
     }
 
@@ -173,6 +185,25 @@ final class AppState: ObservableObject {
         }
     }
 
+    /// Without Accessibility access macOS refuses the event tap, and the
+    /// button starts working once access arrives.
+    private func registerMouseButton(_ button: DictationMouseButton) {
+        mouseButtonError = ""
+        guard let buttonNumber = button.buttonNumber else {
+            mouseButton.unregister()
+            return
+        }
+        let registered = mouseButton.register(
+            buttonNumber: buttonNumber,
+            onPress: { [weak self] in Task { @MainActor in self?.mouseButtonPressed() } },
+            onRelease: { [weak self] in Task { @MainActor in self?.endHold() } }
+        )
+        if !registered, accessibilityGranted {
+            mouseButtonError = "macOS refused to let typeshit watch the \(button.title.lowercased()). Turn typeshit off and on again in Accessibility settings."
+            LocalDiagnostics.append(mouseButtonError)
+        }
+    }
+
     private func hotKeyPressed() {
         switch settings.dictationMode {
         case .toggle:
@@ -180,16 +211,7 @@ final class AppState: ObservableObject {
             // the start of a key combination.
             if !settings.dictationShortcut.isModifierOnly { toggleDictation() }
         case .hold:
-            // Ignore key repeat while the shortcut stays down.
-            guard holdStartedAt == nil else { return }
-            switch phase {
-            case .idle, .success, .copied, .failure:
-                holdStartedAt = .now
-                pendingHoldRelease = nil
-                beginRecording()
-            case .recording, .transcribing, .polishing, .inserting:
-                break
-            }
+            beginHold()
         }
     }
 
@@ -198,6 +220,31 @@ final class AppState: ObservableObject {
             toggleDictation()
             return
         }
+        endHold()
+    }
+
+    private func mouseButtonPressed() {
+        switch settings.dictationMode {
+        case .toggle: toggleDictation()
+        case .hold: beginHold()
+        }
+    }
+
+    private func beginHold() {
+        // Ignore key repeat, and a second trigger, while one is held.
+        guard holdStartedAt == nil else { return }
+        switch phase {
+        case .idle, .success, .copied, .failure:
+            holdStartedAt = .now
+            pendingHoldRelease = nil
+            beginRecording()
+        case .recording, .transcribing, .polishing, .inserting:
+            break
+        }
+    }
+
+    /// Does nothing unless a hold is in progress, as in toggle mode.
+    private func endHold() {
         guard let startedAt = holdStartedAt else { return }
         holdStartedAt = nil
         let release: HoldRelease = Date.now.timeIntervalSince(startedAt) < Self.minimumHoldDuration
@@ -233,6 +280,7 @@ final class AppState: ObservableObject {
     func shutdown() {
         phaseResetTask?.cancel()
         hotKey.unregister()
+        mouseButton.unregister()
         recorder.cancel()
         asr.shutdown()
     }

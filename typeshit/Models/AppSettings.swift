@@ -70,6 +70,37 @@ enum DictationMode: String, CaseIterable, Identifiable, Codable {
     }
 }
 
+/// A mouse button that starts dictation as well as the shortcut. Apps no
+/// longer see the chosen button while it is set.
+enum DictationMouseButton: String, CaseIterable, Identifiable {
+    case off
+    case middle
+    case back
+    case forward
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .off: "Off"
+        case .middle: "Middle button"
+        case .back: "Back button"
+        case .forward: "Forward button"
+        }
+    }
+
+    /// The button as CGEvent numbers it. Most mice report their side
+    /// buttons as 3 and 4, which browsers use for Back and Forward.
+    var buttonNumber: Int64? {
+        switch self {
+        case .off: nil
+        case .middle: 2
+        case .back: 3
+        case .forward: 4
+        }
+    }
+}
+
 /// A global shortcut stored as a Carbon key code and modifier mask, which is
 /// what `RegisterEventHotKey` takes. A right-hand modifier key with no other
 /// modifiers is a shortcut on its own, pressed by itself.
@@ -144,6 +175,7 @@ final class AppSettings: ObservableObject {
         static let polishingPrompt = "polishingPrompt"
         static let dictationShortcut = "dictationShortcut"
         static let dictationMode = "dictationMode"
+        static let dictationMouseButton = "dictationMouseButton"
     }
 
     @Published var dictationShortcut: DictationShortcut {
@@ -156,6 +188,9 @@ final class AppSettings: ObservableObject {
         }
     }
     @Published var dictationMode: DictationMode { didSet { defaults.set(dictationMode.rawValue, forKey: Key.dictationMode) } }
+    @Published var dictationMouseButton: DictationMouseButton {
+        didSet { defaults.set(dictationMouseButton.rawValue, forKey: Key.dictationMouseButton) }
+    }
 
     @Published var asrModel: ASRModel { didSet { defaults.set(asrModel.rawValue, forKey: Key.asrModel) } }
     @Published var language: DictationLanguage { didSet { defaults.set(language.rawValue, forKey: Key.language) } }
@@ -177,6 +212,9 @@ final class AppSettings: ObservableObject {
         dictationShortcut = defaults.data(forKey: Key.dictationShortcut)
             .flatMap { try? JSONDecoder().decode(DictationShortcut.self, from: $0) } ?? .default
         dictationMode = DictationMode(rawValue: defaults.string(forKey: Key.dictationMode) ?? "") ?? .hold
+        dictationMouseButton = DictationMouseButton(
+            rawValue: defaults.string(forKey: Key.dictationMouseButton) ?? ""
+        ) ?? .off
         asrModel = ASRModel(rawValue: defaults.string(forKey: Key.asrModel) ?? "") ?? .fast
         language = DictationLanguage(rawValue: defaults.string(forKey: Key.language) ?? "") ?? .automatic
         if let data = defaults.data(forKey: Key.vocabularyEntries),
