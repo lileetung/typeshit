@@ -63,7 +63,6 @@ struct DashboardView: View {
                 case .history: historyView
                 }
             }
-            .padding(24)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .buttonStyle(SettingsButtonStyle())
         }
@@ -508,6 +507,10 @@ struct DashboardView: View {
                 content()
             }
             .frame(maxWidth: 560, alignment: .leading)
+            // The margin sits inside the scroll view so the scroller runs in it
+            // along the window edge instead of over the cards.
+            .padding(24)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
