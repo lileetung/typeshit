@@ -1,11 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44">
-<!-- typeshit menu bar mark: fringe, round glasses and a finger over the lips. Black on transparent; macOS tints it. -->
-<path d="M6.5 13 L6.5 9 Q6.5 2 22 2 Q37.5 2 37.5 9 L37.5 13 L35 13 L35 10.5 L31.5 13 L28.5 9.5 L25.5 13 L22 9.5 L18.5 13 L15.5 9.5 L12.5 13 L9 10.5 L9 13 Z" fill="#000"/>
-<circle cx="14.5" cy="19.5" r="6" fill="none" stroke="#000" stroke-width="2.6"/>
-<circle cx="29.5" cy="19.5" r="6" fill="none" stroke="#000" stroke-width="2.6"/>
-<path d="M20.5 19 L23.5 19" stroke="#000" stroke-width="2.4" stroke-linecap="round"/>
-<path d="M18.8 27.6 Q14.2 27.4 14.2 29.8 Q14.2 32.2 18.8 32 Z" fill="#000"/>
-<path d="M25.2 27.6 Q29.8 27.4 29.8 29.8 Q29.8 32.2 25.2 32 Z" fill="#000"/>
-<rect x="20" y="23" width="4" height="15" rx="2" fill="#000"/>
-<rect x="20" y="34.5" width="11" height="9" rx="3.5" fill="#000"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="122 160 780 780">
+<!-- typeshit menu bar mark: the app icon's face and hand in one color. Black on transparent; macOS tints it. -->
+<defs>
+<mask id="face" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+<circle cx="512" cy="460" r="290" fill="#fff"/>
+<g fill="#000"><ellipse cx="408" cy="400" rx="32" ry="48"/><ellipse cx="616" cy="400" rx="32" ry="48"/><ellipse cx="512" cy="604" rx="62" ry="40"/></g>
+<g fill="#000" stroke="#000" stroke-width="60" stroke-linejoin="round"><path d="M466 790 L474 572 Q476 532 512 532 Q548 532 550 572 L562 790 Z"/><rect x="456" y="730" width="196" height="196" rx="78"/><rect x="520" y="742" width="190" height="62" rx="31"/><rect x="520" y="806" width="190" height="62" rx="31"/><rect x="520" y="870" width="190" height="58" rx="29"/></g>
+</mask>
+<mask id="hand" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+<g fill="#fff"><path d="M466 790 L474 572 Q476 532 512 532 Q548 532 550 572 L562 790 Z"/><rect x="456" y="730" width="196" height="196" rx="78"/><rect x="520" y="742" width="190" height="62" rx="31"/><rect x="520" y="806" width="190" height="62" rx="31"/><rect x="520" y="870" width="190" height="58" rx="29"/></g>
+<path d="M600 805 L690 805 M600 868 L690 868" stroke="#000" stroke-width="26" stroke-linecap="round"/><path d="M566 742 Q560 770 566 800" fill="none" stroke="#000" stroke-width="26" stroke-linecap="round"/>
+</mask>
+</defs>
+<rect x="0" y="0" width="1024" height="1024" fill="#000" mask="url(#face)"/>
+<rect x="0" y="0" width="1024" height="1024" fill="#000" mask="url(#hand)"/>
 </svg>
