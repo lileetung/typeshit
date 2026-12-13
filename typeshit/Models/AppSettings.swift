@@ -209,8 +209,12 @@ final class AppSettings: ObservableObject {
         dictationMouseButton = DictationMouseButton(
             rawValue: defaults.string(forKey: Key.dictationMouseButton) ?? ""
         ) ?? .off
-        asrModel = ASRModel(rawValue: defaults.string(forKey: Key.asrModel) ?? "") ?? .fast
-        language = DictationLanguage(rawValue: defaults.string(forKey: Key.language) ?? "") ?? .automatic
+        asrModel = ASRModel(rawValue: defaults.string(forKey: Key.asrModel) ?? "") ?? .accurate
+        // Chinese by default: Qwen3-ASR still keeps English words, and is less
+        // likely to turn unclear audio into English. A saved language that is
+        // no longer offered, such as Cantonese, falls back to automatic instead.
+        language = defaults.string(forKey: Key.language)
+            .map { DictationLanguage(rawValue: $0) ?? .automatic } ?? .chinese
         if let data = defaults.data(forKey: Key.vocabularyEntries),
            let entries = try? JSONDecoder().decode([VocabularyEntry].self, from: data) {
             vocabularyEntries = entries.compactMap { entry in

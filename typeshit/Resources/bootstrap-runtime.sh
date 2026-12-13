@@ -6,7 +6,7 @@ RUNTIME_DIR="$APP_SUPPORT/runtime"
 VENV_DIR="$RUNTIME_DIR/.venv"
 TOOLS_DIR="$RUNTIME_DIR/bin"
 HF_HOME_DIR="$APP_SUPPORT/Models/huggingface"
-MODEL_ID="${1:-moona3k/mlx-qwen3-asr-0.6b-4bit}"
+MODEL_ID="${1:-moona3k/mlx-qwen3-asr-1.7b-4bit}"
 # Bump with every package change. RuntimeLocator.runtimeVersion must match,
 # so existing installs upgrade their packages on the next launch.
 RUNTIME_VERSION="3"

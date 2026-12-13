@@ -50,6 +50,15 @@ final class TextPolishingPromptTests: XCTestCase {
     }
 
     @MainActor
+    func testSpeechModelDefaultsToTheLargerModelAndKeepsASavedChoice() {
+        withVocabularyDefaults { defaults in
+            XCTAssertEqual(AppSettings(defaults: defaults).asrModel, .accurate)
+            AppSettings(defaults: defaults).asrModel = .fast
+            XCTAssertEqual(AppSettings(defaults: defaults).asrModel, .fast)
+        }
+    }
+
+    @MainActor
     func testRestoringDefaultPromptRemovesTheCustomOverrideForFutureUpdates() {
         withVocabularyDefaults { defaults in
             let settings = AppSettings(defaults: defaults)
@@ -735,6 +744,15 @@ final class TextPolishingPromptTests: XCTestCase {
             reloaded.dictationShortcut = .default
             XCTAssertNil(defaults.data(forKey: "dictationShortcut"))
             XCTAssertEqual(AppSettings(defaults: defaults).dictationShortcut, .default)
+        }
+    }
+
+    @MainActor
+    func testLanguageDefaultsToChineseAndKeepsASavedChoice() {
+        withVocabularyDefaults { defaults in
+            XCTAssertEqual(AppSettings(defaults: defaults).language, .chinese)
+            AppSettings(defaults: defaults).language = .automatic
+            XCTAssertEqual(AppSettings(defaults: defaults).language, .automatic)
         }
     }
 

@@ -86,7 +86,9 @@ If automatic insertion is unavailable, the result stays on your clipboard. Press
 
 ## Models
 
-Speech recognition uses [moona3k/mlx-qwen3-asr-0.6b-4bit](https://huggingface.co/moona3k/mlx-qwen3-asr-0.6b-4bit) or [moona3k/mlx-qwen3-asr-1.7b-4bit](https://huggingface.co/moona3k/mlx-qwen3-asr-1.7b-4bit), which typeshit downloads into its own folder. Polishing uses the model Strata serves, Qwen4-35B-A3B.
+Speech recognition uses [moona3k/mlx-qwen3-asr-1.7b-4bit](https://huggingface.co/moona3k/mlx-qwen3-asr-1.7b-4bit) by default, or the smaller [moona3k/mlx-qwen3-asr-0.6b-4bit](https://huggingface.co/moona3k/mlx-qwen3-asr-0.6b-4bit), which typeshit downloads into its own folder. Polishing uses the model Strata serves, Qwen4-35B-A3B.
+
+**Language** is Chinese by default. English words and whole English sentences still come out in English, and unclear audio is less likely to be misheard as English. Choose **Automatic** to let the model decide for each recording.
 
 ## Privacy
 
