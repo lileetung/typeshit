@@ -24,32 +24,15 @@ let outputs: [(String, Int)] = [
     ("icon_512x512@2x.png", 1024),
 ]
 
-// The scroll comes from Phosphor Icons 2.1.1 (MIT, see icon-source/LICENSE-phosphor):
-// the fill weight for the app icon and the regular weight for the menu bar.
+// Both sources are original artwork for typeshit. The app icon SVG already
+// holds its rounded tile; the menu bar mark is black on transparent, so macOS
+// can tint it as a template image for either menu bar appearance.
 let sourceDirectory = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
     .appendingPathComponent("icon-source", isDirectory: true)
-guard let filledScroll = NSImage(contentsOf: sourceDirectory.appendingPathComponent("scroll-fill.svg")),
-      let outlinedScroll = NSImage(contentsOf: sourceDirectory.appendingPathComponent("scroll-regular.svg")) else {
+guard let appIcon = NSImage(contentsOf: sourceDirectory.appendingPathComponent("typeshit-icon.svg")),
+      let menuBarMark = NSImage(contentsOf: sourceDirectory.appendingPathComponent("typeshit-menubar.svg")) else {
     fputs("Missing icon sources in \(sourceDirectory.path)\n", stderr)
     exit(1)
-}
-
-let yellow = NSColor(calibratedRed: 0.98, green: 0.78, blue: 0.13, alpha: 1)
-let black = NSColor(calibratedWhite: 0.07, alpha: 1)
-
-/// Draws the glyph mirrored so the sheet faces left, tinted with one color.
-func drawGlyph(_ glyph: NSImage, in rect: NSRect, color: NSColor, context: CGContext) {
-    context.saveGState()
-    context.beginTransparencyLayer(auxiliaryInfo: nil)
-    context.translateBy(x: rect.midX, y: 0)
-    context.scaleBy(x: -1, y: 1)
-    context.translateBy(x: -rect.midX, y: 0)
-    glyph.draw(in: rect)
-    context.setBlendMode(.sourceAtop)
-    context.setFillColor(color.cgColor)
-    context.fill(rect)
-    context.endTransparencyLayer()
-    context.restoreGState()
 }
 
 func drawIcon(size: Int, menuBar: Bool = false) throws -> Data {
@@ -73,22 +56,8 @@ func drawIcon(size: Int, menuBar: Bool = false) throws -> Data {
     NSGraphicsContext.current = graphicsContext
     defer { NSGraphicsContext.restoreGraphicsState() }
 
-    let canvas = CGFloat(size)
-    let canvasRect = NSRect(x: 0, y: 0, width: canvas, height: canvas)
-    let context = graphicsContext.cgContext
-
-    if menuBar {
-        // Black on transparent lets macOS tint the mark for either menu bar
-        // appearance.
-        drawGlyph(outlinedScroll, in: canvasRect, color: .black, context: context)
-    } else {
-        let inset = canvas * 0.10
-        let side = canvas - inset * 2
-        let tileRect = NSRect(x: inset, y: inset, width: side, height: side)
-        black.setFill()
-        NSBezierPath(roundedRect: tileRect, xRadius: side * 0.225, yRadius: side * 0.225).fill()
-        drawGlyph(filledScroll, in: tileRect.insetBy(dx: side * 0.16, dy: side * 0.16), color: yellow, context: context)
-    }
+    let canvasRect = NSRect(x: 0, y: 0, width: size, height: size)
+    (menuBar ? menuBarMark : appIcon).draw(in: canvasRect)
 
     guard let png = bitmap.representation(using: .png, properties: [:]) else {
         throw NSError(domain: "typeshitIcon", code: 2)

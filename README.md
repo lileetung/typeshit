@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="typeshit/Resources/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png" width="104" height="104" alt="typeshit icon">
+  <img src="typeshit/Resources/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png" width="104" height="104" alt="typeshit icon: a kid in round glasses going shh">
 </p>
 
 <h1 align="center">typeshit</h1>
@@ -119,4 +119,4 @@ Enable typeshit in **System Settings → Privacy & Security → Accessibility**,
 
 ## Acknowledgements
 
-Powered by [Qwen](https://github.com/QwenLM), [MLX](https://github.com/ml-explore/mlx) and [Strata](https://github.com/Niko1221/Strata). The scroll icon is from [Phosphor Icons](https://phosphoricons.com) (MIT). The polishing rules were informed by the public prompts in [VoiceInk](https://github.com/Beingpax/VoiceInk), [OpenWhispr](https://github.com/OpenWhispr/openwhispr) and [Murmur](https://github.com/paretoimproved/murmur), with original wording for typeshit.
+Powered by [Qwen](https://github.com/QwenLM), [MLX](https://github.com/ml-explore/mlx) and [Strata](https://github.com/Niko1221/Strata). The icon is original artwork; its SVG sources are in `scripts/icon-source`. The polishing rules were informed by the public prompts in [VoiceInk](https://github.com/Beingpax/VoiceInk), [OpenWhispr](https://github.com/OpenWhispr/openwhispr) and [Murmur](https://github.com/paretoimproved/murmur), with original wording for typeshit.
