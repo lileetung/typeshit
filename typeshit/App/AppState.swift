@@ -105,6 +105,7 @@ final class AppState: ObservableObject {
     private let strata: StrataClient
     private let strataLauncher: StrataLauncher
     private let paster = AccessibilityPaster()
+    private let mediaPauser = MediaPauser()
     private var targetApplication: String?
     private var didStart = false
     private var didAttemptAutomaticRuntimeInstall = false
@@ -282,6 +283,7 @@ final class AppState: ObservableObject {
         hotKey.unregister()
         mouseButton.unregister()
         recorder.cancel()
+        mediaPauser.resume()
         asr.shutdown()
     }
 
@@ -298,6 +300,7 @@ final class AppState: ObservableObject {
 
     func cancelRecording() {
         recorder.cancel()
+        mediaPauser.resume()
         audioLevel = 0
         phase = .idle
     }
@@ -474,6 +477,9 @@ final class AppState: ObservableObject {
                     }
                 }
                 phase = .recording(startedAt: .now)
+                if settings.pausesMediaWhileRecording {
+                    mediaPauser.pauseIfPlaying()
+                }
             } catch {
                 fail(stage: "Recording", error: error)
             }
@@ -481,6 +487,7 @@ final class AppState: ObservableObject {
     }
 
     private func stopAndTranscribe() {
+        mediaPauser.resume()
         let audioURL: URL
         do {
             audioURL = try recorder.stop()

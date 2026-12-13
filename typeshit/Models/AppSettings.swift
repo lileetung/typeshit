@@ -170,6 +170,7 @@ final class AppSettings: ObservableObject {
         static let dictationShortcut = "dictationShortcut"
         static let dictationMode = "dictationMode"
         static let dictationMouseButton = "dictationMouseButton"
+        static let pausesMediaWhileRecording = "pausesMediaWhileRecording"
     }
 
     @Published var dictationShortcut: DictationShortcut {
@@ -184,6 +185,9 @@ final class AppSettings: ObservableObject {
     @Published var dictationMode: DictationMode { didSet { defaults.set(dictationMode.rawValue, forKey: Key.dictationMode) } }
     @Published var dictationMouseButton: DictationMouseButton {
         didSet { defaults.set(dictationMouseButton.rawValue, forKey: Key.dictationMouseButton) }
+    }
+    @Published var pausesMediaWhileRecording: Bool {
+        didSet { defaults.set(pausesMediaWhileRecording, forKey: Key.pausesMediaWhileRecording) }
     }
 
     @Published var asrModel: ASRModel { didSet { defaults.set(asrModel.rawValue, forKey: Key.asrModel) } }
@@ -209,6 +213,7 @@ final class AppSettings: ObservableObject {
         dictationMouseButton = DictationMouseButton(
             rawValue: defaults.string(forKey: Key.dictationMouseButton) ?? ""
         ) ?? .off
+        pausesMediaWhileRecording = defaults.object(forKey: Key.pausesMediaWhileRecording) as? Bool ?? true
         asrModel = ASRModel(rawValue: defaults.string(forKey: Key.asrModel) ?? "") ?? .accurate
         // Chinese by default: Qwen3-ASR still keeps English words, and is less
         // likely to turn unclear audio into English. A saved language that is

@@ -124,6 +124,13 @@ struct DashboardView: View {
                     .labelsHidden()
                     .fixedSize()
                 }
+                Divider()
+                settingRow("Pause media while recording", detail: "Music and videos resume when you stop") {
+                    Toggle("Pause media while recording", isOn: $settings.pausesMediaWhileRecording)
+                        .toggleStyle(.switch)
+                        .labelsHidden()
+                        .accessibilityIdentifier("pause-media-toggle")
+                }
             }
 
         }

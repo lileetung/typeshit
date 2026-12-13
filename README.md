@@ -68,11 +68,13 @@ To change the shortcut, click it in **General → Keyboard shortcut** and press 
 
 To dictate with the mouse as well, choose a button in **General → Mouse shortcut**: the middle button, or the side button for Back or Forward. Hold it to record and release it to transcribe, the same as the keyboard shortcut, which keeps working. **Recording mode** applies to both. While a button is chosen, it starts only dictation: other apps no longer see it, so the Back button stops going back a page in your browser. Set **Mouse shortcut** to **Off** to give it back.
 
+While you speak, typeshit pauses whatever is playing, such as music in Spotify or Music or a video in your browser, and resumes it when you stop recording. Media you had already paused stays paused. To leave it playing, turn off **General → Pause media while recording**.
+
 If automatic insertion is unavailable, the result stays on your clipboard. Press **⌘V** to paste it. If Strata is not running yet or polishing fails, the original transcript is inserted.
 
 | Settings | What you can do |
 | --- | --- |
-| **General** | Check setup, enable Accessibility, and change the keyboard shortcut, mouse shortcut or recording mode. |
+| **General** | Check setup, enable Accessibility, change the keyboard shortcut, mouse shortcut or recording mode, and choose whether to pause media while recording. |
 | **Models** | Choose the speech model, select a language, see Strata's state, or edit the polishing prompt. |
 | **Vocabulary** | Save names, technical terms and phrases. |
 | **History** | Review and copy your latest 10 transcripts. |

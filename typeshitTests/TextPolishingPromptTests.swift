@@ -782,6 +782,57 @@ final class TextPolishingPromptTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testPausingMediaIsOnByDefaultAndPersists() {
+        withVocabularyDefaults { defaults in
+            XCTAssertTrue(AppSettings(defaults: defaults).pausesMediaWhileRecording)
+
+            AppSettings(defaults: defaults).pausesMediaWhileRecording = false
+            XCTAssertFalse(AppSettings(defaults: defaults).pausesMediaWhileRecording)
+        }
+    }
+
+    @MainActor
+    func testMediaPauserResumesOnlyWhatItPaused() async {
+        var sent: [MediaPauser.Command] = []
+        var playing = true
+        let pauser = MediaPauser(controls: .init(
+            isPlaying: { playing },
+            send: { sent.append($0); return true }
+        ))
+
+        await pauser.pauseIfPlaying()?.value
+        XCTAssertEqual(sent, [.pause])
+        pauser.resume()
+        XCTAssertEqual(sent, [.pause, .play])
+        pauser.resume()
+        XCTAssertEqual(sent, [.pause, .play], "A second stop does not play again")
+
+        playing = false
+        await pauser.pauseIfPlaying()?.value
+        pauser.resume()
+        XCTAssertEqual(sent, [.pause, .play], "Paused media stays paused")
+    }
+
+    @MainActor
+    func testMediaPauserDoesNotPauseAfterRecordingEnds() async {
+        var sent: [MediaPauser.Command] = []
+        var answer: CheckedContinuation<Bool, Never>?
+        let pauser = MediaPauser(controls: .init(
+            isPlaying: { await withCheckedContinuation { answer = $0 } },
+            send: { sent.append($0); return true }
+        ))
+
+        let check = pauser.pauseIfPlaying()
+        while answer == nil { await Task.yield() }
+        // A tap shorter than the check: recording ends before it answers.
+        pauser.resume()
+        answer?.resume(returning: true)
+        await check?.value
+
+        XCTAssertEqual(sent, [])
+    }
+
     func testShortcutFromKeyPressRequiresACommandOptionOrControlModifier() throws {
         func keyDown(_ keyCode: Int, _ characters: String, _ flags: NSEvent.ModifierFlags) throws -> NSEvent {
             try XCTUnwrap(NSEvent.keyEvent(
