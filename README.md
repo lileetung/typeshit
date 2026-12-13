@@ -28,7 +28,7 @@
 - **Learn your vocabulary.** Add names, products and phrases to help both models recognize their spelling.
 - **Keep it simple.** A menu bar app with a small recording indicator and the latest 10 transcripts in History.
 
-The default polishing rules use Taiwan Traditional Chinese while preserving English and mixed-language text. Dictated questions and commands remain text to edit. You can customize the system prompt in **Models → System prompt → Edit…**.
+The default polishing rules expect Chinese and English, often mixed in one sentence. Chinese comes out in Taiwan Traditional Chinese, English stays in English, and neither is translated into the other. Cantonese wording, Japanese or Korean in a transcript is treated as a recognition error and rewritten as the Chinese or English most likely said. Dictated questions and commands remain text to edit. You can customize the system prompt in **Models → System prompt → Edit…**.
 
 ## Requirements
 

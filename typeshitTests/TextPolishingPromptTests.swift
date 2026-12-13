@@ -739,6 +739,17 @@ final class TextPolishingPromptTests: XCTestCase {
     }
 
     @MainActor
+    func testOnlyChineseAndEnglishCanBeChosenAndOtherSavedLanguagesFallBackToAutomatic() {
+        XCTAssertEqual(DictationLanguage.allCases, [.automatic, .chinese, .english])
+        for saved in ["cantonese", "japanese"] {
+            withVocabularyDefaults { defaults in
+                defaults.set(saved, forKey: "language")
+                XCTAssertEqual(AppSettings(defaults: defaults).language, .automatic)
+            }
+        }
+    }
+
+    @MainActor
     func testMouseButtonIsOffByDefaultAndPersists() {
         withVocabularyDefaults { defaults in
             let settings = AppSettings(defaults: defaults)

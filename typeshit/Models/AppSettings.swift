@@ -23,8 +23,6 @@ enum DictationLanguage: String, CaseIterable, Identifiable, Codable {
     case automatic
     case chinese
     case english
-    case cantonese
-    case japanese
 
     var id: String { rawValue }
 
@@ -33,8 +31,6 @@ enum DictationLanguage: String, CaseIterable, Identifiable, Codable {
         case .automatic: "Automatic"
         case .chinese: "中文"
         case .english: "English"
-        case .cantonese: "粵語"
-        case .japanese: "日本語"
         }
     }
 
@@ -43,8 +39,6 @@ enum DictationLanguage: String, CaseIterable, Identifiable, Codable {
         case .automatic: nil
         case .chinese: "Chinese"
         case .english: "English"
-        case .cantonese: "Cantonese"
-        case .japanese: "Japanese"
         }
     }
 }
