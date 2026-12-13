@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 @main
-struct WizardScrollApp: App {
+struct TypeshitApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var appState = AppState.shared
 
@@ -15,7 +15,7 @@ struct WizardScrollApp: App {
         }
         .menuBarExtraStyle(.menu)
 
-        Window("WizardScroll", id: "dashboard") {
+        Window("typeshit", id: "dashboard") {
             DashboardView()
                 .environmentObject(appState)
         }
@@ -42,7 +42,7 @@ private struct MenuBarLabel: View {
             if phase == .idle {
                 Image("MenuBarIcon")
                     .renderingMode(.template)
-                    .accessibilityLabel("WizardScroll")
+                    .accessibilityLabel("typeshit")
             } else {
                 Image(systemName: phase.menuBarSymbol)
                     .symbolRenderingMode(.hierarchical)

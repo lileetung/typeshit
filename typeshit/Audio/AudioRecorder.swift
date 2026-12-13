@@ -31,7 +31,7 @@ final class AudioRecorder {
         guard !engine.isRunning else { return }
 
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("WizardScroll", isDirectory: true)
+            .appendingPathComponent("typeshit", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let url = directory.appendingPathComponent(UUID().uuidString).appendingPathExtension("wav")
 

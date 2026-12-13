@@ -141,7 +141,6 @@ final class AppSettings: ObservableObject {
         static let language = "language"
         static let vocabulary = "vocabulary"
         static let vocabularyEntries = "vocabularyEntries"
-        static let ollamaModel = "ollamaModel"
         static let polishingPrompt = "polishingPrompt"
         static let dictationShortcut = "dictationShortcut"
         static let dictationMode = "dictationMode"
@@ -161,9 +160,6 @@ final class AppSettings: ObservableObject {
     @Published var asrModel: ASRModel { didSet { defaults.set(asrModel.rawValue, forKey: Key.asrModel) } }
     @Published var language: DictationLanguage { didSet { defaults.set(language.rawValue, forKey: Key.language) } }
     @Published private(set) var vocabularyEntries: [VocabularyEntry] { didSet { saveVocabularyEntries() } }
-    /// The Ollama model chosen for polishing. Empty until the user picks one,
-    /// which leaves the choice to `OllamaModel.preferred(in:)`.
-    @Published var ollamaModel: String { didSet { defaults.set(ollamaModel, forKey: Key.ollamaModel) } }
     @Published var polishingPrompt: String {
         didSet {
             if polishingPrompt == TextPolishingPrompt.defaultInstructions {
@@ -197,7 +193,6 @@ final class AppSettings: ObservableObject {
                 .filter { !$0.isEmpty }
             vocabularyEntries = terms.map { VocabularyEntry(text: $0) }
         }
-        ollamaModel = defaults.string(forKey: Key.ollamaModel) ?? ""
         let savedPrompt = defaults.string(forKey: Key.polishingPrompt)
         if savedPrompt?.trimmingCharacters(in: .whitespacesAndNewlines)
             == TextPolishingPrompt.previousDefaultInstructions {

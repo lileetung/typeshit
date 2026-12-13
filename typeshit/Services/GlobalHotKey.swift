@@ -2,10 +2,10 @@ import AppKit
 import Carbon
 import Foundation
 
-private let wizardscrollHotKeySignature: OSType = 0x575A5343 // WZSC
-private let wizardscrollHotKeyID: UInt32 = 1
+private let typeshitHotKeySignature: OSType = 0x54595348 // TYSH
+private let typeshitHotKeyID: UInt32 = 1
 
-private func wizardscrollHotKeyHandler(
+private func typeshitHotKeyHandler(
     _ nextHandler: EventHandlerCallRef?,
     _ event: EventRef?,
     _ userData: UnsafeMutableRawPointer?
@@ -22,8 +22,8 @@ private func wizardscrollHotKeyHandler(
         &hotKeyID
     )
     guard status == noErr,
-          hotKeyID.signature == wizardscrollHotKeySignature,
-          hotKeyID.id == wizardscrollHotKeyID,
+          hotKeyID.signature == typeshitHotKeySignature,
+          hotKeyID.id == typeshitHotKeyID,
           let userData else { return OSStatus(eventNotHandledErr) }
 
     let hotKey = Unmanaged<GlobalHotKey>.fromOpaque(userData).takeUnretainedValue()
@@ -65,7 +65,7 @@ final class GlobalHotKey {
         ]
         let handlerStatus = InstallEventHandler(
             GetApplicationEventTarget(),
-            wizardscrollHotKeyHandler,
+            typeshitHotKeyHandler,
             eventTypes.count,
             &eventTypes,
             Unmanaged.passUnretained(self).toOpaque(),
@@ -73,7 +73,7 @@ final class GlobalHotKey {
         )
         guard handlerStatus == noErr else { throw HotKeyError.registrationFailed(handlerStatus) }
 
-        let identifier = EventHotKeyID(signature: wizardscrollHotKeySignature, id: wizardscrollHotKeyID)
+        let identifier = EventHotKeyID(signature: typeshitHotKeySignature, id: typeshitHotKeyID)
         let registrationStatus = RegisterEventHotKey(
             shortcut.keyCode,
             shortcut.modifiers,

@@ -11,13 +11,13 @@ struct RuntimeState: Equatable {
 enum RuntimeLocator {
     static let applicationSupportDirectory: URL = {
         #if DEBUG
-        if let testDirectory = ProcessInfo.processInfo.environment["WIZARDSCROLL_APP_SUPPORT"],
+        if let testDirectory = ProcessInfo.processInfo.environment["TYPESHIT_APP_SUPPORT"],
            testDirectory.hasPrefix("/") {
             return URL(fileURLWithPath: testDirectory, isDirectory: true)
         }
         #endif
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-        return base.appendingPathComponent("WizardScroll", isDirectory: true)
+        return base.appendingPathComponent("typeshit", isDirectory: true)
     }()
 
     static var pythonURL: URL {
@@ -27,7 +27,7 @@ enum RuntimeLocator {
 
     /// Matches RUNTIME_VERSION in bootstrap-runtime.sh, which writes it to the
     /// ready marker after installing that version's packages.
-    static let runtimeVersion = "2"
+    static let runtimeVersion = "3"
 
     static var runtimeReadyMarkerURL: URL {
         applicationSupportDirectory
@@ -168,7 +168,7 @@ struct RuntimeInstallOutput {
 
     private mutating func consume(_ data: Data, progress: inout [RuntimeInstallProgress]) {
         let line = String(decoding: data, as: UTF8.self)
-        let prefix = "WIZARDSCROLL_PROGRESS "
+        let prefix = "TYPESHIT_PROGRESS "
         if line.hasPrefix(prefix),
            let event = try? JSONDecoder().decode(
                RuntimeInstallProgress.self, from: Data(line.dropFirst(prefix.count).utf8)
@@ -192,7 +192,7 @@ enum RuntimeInstaller {
             executableURL: URL(fileURLWithPath: "/bin/zsh"),
             arguments: [scriptURL.path, modelID],
             environment: RuntimeLocator.processEnvironment(adding: [
-                "WIZARDSCROLL_APP_SUPPORT": RuntimeLocator.applicationSupportDirectory.path,
+                "TYPESHIT_APP_SUPPORT": RuntimeLocator.applicationSupportDirectory.path,
                 "PYTHONUNBUFFERED": "1",
                 // The installer output is shown as plain text in Settings.
                 "NO_COLOR": "1"

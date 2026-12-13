@@ -37,7 +37,7 @@ struct DashboardView: View {
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("WizardScroll")
+                    Text("typeshit")
                         .font(.body.weight(.medium))
                         .foregroundStyle(.primary)
                     if let version = appVersion {
@@ -141,42 +141,15 @@ struct DashboardView: View {
                 Text("Removes filler, repetition and false starts.")
                     .font(.caption).foregroundStyle(.secondary)
                 Divider()
-                if !appState.ollamaModels.isEmpty {
-                    HStack {
-                        Picker("Model", selection: ollamaModelSelection) {
-                            ForEach(appState.ollamaModels) { model in
-                                Text("\(model.name) · \(model.sizeLabel)").tag(model.name)
-                            }
-                        }
-                        .accessibilityIdentifier("text-model-picker")
-                        Image(systemName: "checkmark.circle.fill")
-                            .foregroundStyle(.green)
-                            .accessibilityLabel("Model ready")
-                            .accessibilityIdentifier("text-model-ready")
-                        modelSourceLabel("from Ollama")
-                    }
-                } else {
-                    HStack(spacing: 8) {
-                        Text("Model")
-                        Text("\(BuiltInTextModel.title) · ~\(BuiltInTextModel.downloadSizeLabel)")
-                            .foregroundStyle(.secondary)
-                            .accessibilityIdentifier("built-in-text-model")
-                        textModelAvailabilityIndicator
-                        modelSourceLabel("built-in")
-                    }
-                    if appState.environmentStatus.isCheckingOllama, appState.environmentStatus.ollamaInstalled {
-                        Text("Checking Ollama…")
-                            .font(.caption).foregroundStyle(.secondary)
-                    } else if appState.environmentStatus.ollamaInstalled, !appState.environmentStatus.ollamaRunning {
-                        HStack {
-                            Text("Ollama is not running. Open it to use your Ollama models.")
-                                .font(.caption).foregroundStyle(.secondary)
-                            Spacer()
-                            Button("Open Ollama") { appState.openOllama() }
-                        }
-                    }
-                    textModelDownloadStatus
+                HStack(spacing: 8) {
+                    Text("Model")
+                    Text(appState.strataModel?.id ?? StrataModel.expectedTitle)
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("text-model")
+                    textModelAvailabilityIndicator
+                    modelSourceLabel("from Strata")
                 }
+                strataStatus
                 Divider()
                 settingRow(
                     "System prompt",
@@ -267,53 +240,55 @@ struct DashboardView: View {
 
     @ViewBuilder
     private var textModelAvailabilityIndicator: some View {
-        if appState.environmentStatus.builtInTextModelReady {
+        if appState.strataModel != nil {
             Image(systemName: "checkmark.circle.fill")
                 .foregroundStyle(.green)
-                .accessibilityLabel("Model ready")
+                .accessibilityLabel("Strata running")
                 .accessibilityIdentifier("text-model-ready")
-                .help("Model downloaded and ready")
-        } else if !appState.textModelDownloadError.isEmpty {
-            Image(systemName: "exclamationmark.circle.fill")
-                .foregroundStyle(.orange)
-                .accessibilityLabel("Model download failed")
-                .help(appState.textModelDownloadError)
-        } else if appState.isDownloadingTextModel {
+                .help("Strata is running")
+        } else if appState.isStartingStrata {
             ProgressView()
                 .controlSize(.small)
-                .accessibilityLabel("Downloading model")
+                .accessibilityLabel("Starting Strata")
                 .accessibilityIdentifier("text-model-preparing")
+        } else if !appState.strataStartError.isEmpty {
+            Image(systemName: "exclamationmark.circle.fill")
+                .foregroundStyle(.orange)
+                .accessibilityLabel("Strata did not start")
+                .help(appState.strataStartError)
         }
     }
 
+    /// Strata runs only while it is needed, so a stopped Strata is a normal
+    /// state rather than a fault.
     @ViewBuilder
-    private var textModelDownloadStatus: some View {
-        if appState.isDownloadingTextModel {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack {
-                    Text("Downloading \(BuiltInTextModel.title)…")
-                        .accessibilityIdentifier("text-model-download-status")
-                    Spacer()
-                    if let fraction = appState.textModelDownloadProgress?.fractionCompleted {
-                        Text(fraction, format: .percent.precision(.fractionLength(0)))
+    private var strataStatus: some View {
+        let status = appState.environmentStatus
+        if appState.strataModel == nil {
+            HStack {
+                Group {
+                    if appState.isStartingStrata {
+                        Text("Starting Strata… Dictations paste the raw transcript until it is ready.")
+                    } else if !appState.strataStartError.isEmpty {
+                        Text(appState.strataStartError)
+                            .foregroundStyle(.orange)
+                            .lineLimit(3)
+                            .help(appState.strataStartError)
+                    } else if status.isCheckingStrata {
+                        Text("Checking Strata…")
+                    } else if status.strataLauncherInstalled {
+                        Text("Strata is not running. It starts when you dictate.")
+                    } else {
+                        Text("Strata is not running, and Strata Menu is not installed to start it.")
                     }
                 }
                 .font(.caption).foregroundStyle(.secondary)
-                if let fraction = appState.textModelDownloadProgress?.fractionCompleted {
-                    ProgressView(value: fraction)
-                }
-            }
-        } else if !appState.textModelDownloadError.isEmpty {
-            HStack {
-                Text(appState.textModelDownloadError)
-                    .font(.caption).foregroundStyle(.orange)
-                    .accessibilityIdentifier("text-model-download-error")
+                .accessibilityIdentifier("strata-status")
                 Spacer()
-                Button("Retry download") {
-                    appState.ensureBuiltInTextModelAvailable(retry: true, userRequested: true)
+                if status.strataLauncherInstalled, !appState.isStartingStrata, !status.isCheckingStrata {
+                    Button("Start Strata") { appState.startStrata() }
+                        .accessibilityIdentifier("start-strata")
                 }
-                .disabled(!appState.environmentStatus.runtimeReady)
-                .accessibilityIdentifier("retry-text-model-download")
             }
         }
     }
@@ -353,21 +328,15 @@ struct DashboardView: View {
 
                     Divider()
                     environmentRow(
-                        title: "Text polishing model",
+                        title: "Text polishing with Strata",
                         detail: polishingModelEnvironmentDetail,
-                        ready: appState.polishingEngine != nil
+                        ready: isPolishingAvailable
                     ) {
-                        if appState.environmentStatus.ollamaInstalled,
-                           !appState.environmentStatus.ollamaRunning,
-                           !appState.environmentStatus.isCheckingOllama {
-                            Button("Open Ollama") { appState.openOllama() }
-                        } else if appState.polishingEngine == nil,
-                                  !appState.environmentStatus.isCheckingOllama,
-                                  !appState.isDownloadingTextModel {
-                            Button("Download") {
-                                appState.ensureBuiltInTextModelAvailable(retry: true, userRequested: true)
-                            }
-                            .disabled(!appState.environmentStatus.runtimeReady)
+                        if appState.strataModel == nil,
+                           appState.environmentStatus.strataLauncherInstalled,
+                           !appState.environmentStatus.isCheckingStrata,
+                           !appState.isStartingStrata {
+                            Button("Start Strata") { appState.startStrata() }
                         }
                     }
 
@@ -560,11 +529,16 @@ struct DashboardView: View {
     private var isEnvironmentReady: Bool {
         let speechReady = appState.environmentStatus.runtimeReady
             && appState.environmentStatus.selectedASRModelReady
-        return appState.accessibilityGranted && speechReady && appState.polishingEngine != nil
+        return appState.accessibilityGranted && speechReady && isPolishingAvailable
+    }
+
+    /// Running, or startable on the next dictation.
+    private var isPolishingAvailable: Bool {
+        appState.strataModel != nil || appState.environmentStatus.strataLauncherInstalled
     }
 
     private var asrEnvironmentDetail: String {
-        if appState.isInstallingRuntime { return "Downloading into WizardScroll's private storage" }
+        if appState.isInstallingRuntime { return "Downloading into typeshit's private storage" }
         if !appState.environmentStatus.runtimeReady { return "Will be prepared automatically at launch" }
         if !appState.environmentStatus.selectedASRModelReady { return "Selected model will download automatically" }
         return "Runtime and selected speech model are ready"
@@ -572,25 +546,12 @@ struct DashboardView: View {
 
     private var polishingModelEnvironmentDetail: String {
         let status = appState.environmentStatus
-        if status.isCheckingOllama, status.ollamaInstalled { return "Checking Ollama…" }
-        if case .ollama(let name) = appState.polishingEngine { return "Using \(name) in Ollama" }
-        if status.ollamaInstalled, !status.ollamaRunning {
-            return status.builtInTextModelReady
-                ? "Ollama is not running; using \(BuiltInTextModel.title)"
-                : "Ollama is not running"
-        }
-        if appState.isDownloadingTextModel { return "Downloading \(BuiltInTextModel.title)…" }
-        if !appState.textModelDownloadError.isEmpty { return appState.textModelDownloadError }
-        if status.builtInTextModelReady { return "Using \(BuiltInTextModel.title)" }
-        guard status.runtimeReady else { return "Downloads after the speech recognition runtime is ready" }
-        return "\(BuiltInTextModel.title) will download automatically"
-    }
-
-    private var ollamaModelSelection: Binding<String> {
-        Binding(
-            get: { appState.selectedOllamaModel?.name ?? "" },
-            set: { settings.ollamaModel = $0 }
-        )
+        if let model = appState.strataModel { return "Using \(model.id) in Strata" }
+        if appState.isStartingStrata { return "Starting Strata…" }
+        if !appState.strataStartError.isEmpty { return appState.strataStartError }
+        if status.isCheckingStrata { return "Checking Strata…" }
+        if status.strataLauncherInstalled { return "Strata is not running; it starts when you dictate" }
+        return "Strata is not running, and Strata Menu is not installed to start it"
     }
 
     private func environmentRow<Action: View>(

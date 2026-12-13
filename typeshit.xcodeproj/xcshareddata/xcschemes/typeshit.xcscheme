@@ -16,9 +16,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "D00000000000000000000001"
-               BuildableName = "WizardScroll.app"
-               BlueprintName = "WizardScroll"
-               ReferencedContainer = "container:WizardScroll.xcodeproj">
+               BuildableName = "typeshit.app"
+               BlueprintName = "typeshit"
+               ReferencedContainer = "container:typeshit.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -34,9 +34,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "D00000000000000000000002"
-               BuildableName = "WizardScrollTests.xctest"
-               BlueprintName = "WizardScrollTests"
-               ReferencedContainer = "container:WizardScroll.xcodeproj">
+               BuildableName = "typeshitTests.xctest"
+               BlueprintName = "typeshitTests"
+               ReferencedContainer = "container:typeshit.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -55,9 +55,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "D00000000000000000000001"
-            BuildableName = "WizardScroll.app"
-            BlueprintName = "WizardScroll"
-            ReferencedContainer = "container:WizardScroll.xcodeproj">
+            BuildableName = "typeshit.app"
+            BlueprintName = "typeshit"
+            ReferencedContainer = "container:typeshit.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -71,9 +71,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "D00000000000000000000001"
-            BuildableName = "WizardScroll.app"
-            BlueprintName = "WizardScroll"
-            ReferencedContainer = "container:WizardScroll.xcodeproj">
+            BuildableName = "typeshit.app"
+            BlueprintName = "typeshit"
+            ReferencedContainer = "container:typeshit.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

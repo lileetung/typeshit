@@ -145,7 +145,7 @@ enum PasteError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .accessibilityPermission: "Enable Accessibility for WizardScroll, then try again"
+        case .accessibilityPermission: "Enable Accessibility for typeshit, then try again"
         case .noInputTarget: "No focused text input is available for automatic paste"
         case .clipboard: "Unable to write the transcript to the clipboard"
         case .eventCreation: "Unable to create the paste keyboard event"

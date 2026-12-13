@@ -66,7 +66,7 @@ func drawIcon(size: Int, menuBar: Bool = false) throws -> Data {
         bytesPerRow: 0,
         bitsPerPixel: 0
     ), let graphicsContext = NSGraphicsContext(bitmapImageRep: bitmap) else {
-        throw NSError(domain: "WizardScrollIcon", code: 1)
+        throw NSError(domain: "typeshitIcon", code: 1)
     }
 
     NSGraphicsContext.saveGraphicsState()
@@ -91,7 +91,7 @@ func drawIcon(size: Int, menuBar: Bool = false) throws -> Data {
     }
 
     guard let png = bitmap.representation(using: .png, properties: [:]) else {
-        throw NSError(domain: "WizardScrollIcon", code: 2)
+        throw NSError(domain: "typeshitIcon", code: 2)
     }
     return png
 }

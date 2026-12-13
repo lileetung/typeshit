@@ -99,87 +99,36 @@ struct TextPolishingPrompt {
     }
 }
 
-/// The polishing model WizardScroll downloads when Ollama has none to offer.
-enum BuiltInTextModel {
-    static let repositoryID = "mlx-community/Qwen3.5-4B-MLX-4bit"
-    static let downloadSize: UInt64 = 3_100_000_000
-
-    /// The repository's own model name, as it is downloaded.
-    static var title: String { String(repositoryID.split(separator: "/").last ?? "") }
-
-    static var downloadSizeLabel: String {
-        ByteCountFormatter.string(fromByteCount: Int64(downloadSize), countStyle: .file)
-    }
+struct ChatMessage: Codable, Equatable {
+    let role: String
+    let content: String
 }
 
-/// A model installed in the user's Ollama.
-struct OllamaModel: Decodable, Identifiable, Equatable {
-    let name: String
-    let size: UInt64
-    var capabilities: [String]? = nil
-    var remoteHost: String? = nil
-
-    var id: String { name }
-
-    enum CodingKeys: String, CodingKey {
-        case name, size, capabilities
-        case remoteHost = "remote_host"
-    }
-
-    /// A local model that generates text. Embedding models and cloud models,
-    /// which would send the transcript off this Mac, are left out.
-    var isLocalTextModel: Bool {
-        let isCloud = remoteHost != nil || name.lowercased().hasSuffix("cloud")
-        return size > 0 && !isCloud && (capabilities?.contains("completion") ?? true)
-    }
-
-    var supportsThinking: Bool { capabilities?.contains("thinking") ?? false }
-
-    var sizeLabel: String {
-        ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file)
-    }
-
-    /// The model to use when the user has not chosen one: the largest Qwen
-    /// model, because the polishing prompt is written for Qwen and larger
-    /// models follow it more reliably. Without Qwen, the largest model.
-    static func preferred(in models: [OllamaModel]) -> OllamaModel? {
-        let qwen = models.filter { $0.name.lowercased().hasPrefix("qwen") }
-        return (qwen.isEmpty ? models : qwen).max { $0.size < $1.size }
-    }
-}
-
-/// Which model polishes a transcript.
-enum PolishingEngine: Equatable {
-    case ollama(String)
-    case builtIn
-
-    var title: String {
-        switch self {
-        case .ollama(let name): name
-        case .builtIn: BuiltInTextModel.title
-        }
-    }
+/// Generates text with a local model. The app uses `StrataClient`; tests stub it.
+@MainActor
+protocol TextGenerating: AnyObject {
+    /// Gets the model ready for a request that starts with `messages`, the
+    /// system prompt, before the transcript arrives.
+    func prepareTextModel(_ model: String, messages: [ChatMessage]) async throws
+    func generateText(messages: [ChatMessage], model: String, maxTokens: Int) async throws -> String
 }
 
 @MainActor
 final class TextPolisher {
-    private let builtIn: TextGenerating
-    private let ollama: TextGenerating
+    private let generator: TextGenerating
 
-    init(builtIn: TextGenerating, ollama: TextGenerating) {
-        self.builtIn = builtIn
-        self.ollama = ollama
+    init(generator: TextGenerating) {
+        self.generator = generator
     }
 
-    /// Loads the model and reads the system prompt ahead of time, so polishing
-    /// only has to read the transcript and write the result.
+    /// Sends the system prompt ahead, so polishing only has to read the
+    /// transcript and write the result.
     func prepare(
-        _ engine: PolishingEngine,
+        model: String,
         instructions: String,
         targetApplication: String?,
         vocabulary: String = ""
     ) async throws {
-        let (generator, model) = route(engine)
         try await generator.prepareTextModel(model, messages: [
             Self.systemMessage(instructions: instructions, targetApplication: targetApplication, vocabulary: vocabulary)
         ])
@@ -187,12 +136,11 @@ final class TextPolisher {
 
     func polish(
         _ text: String,
-        engine: PolishingEngine,
+        model: String,
         instructions: String,
         targetApplication: String?,
         vocabulary: String = ""
     ) async throws -> String {
-        let (generator, model) = route(engine)
         let messages = [
             Self.systemMessage(instructions: instructions, targetApplication: targetApplication, vocabulary: vocabulary),
             ChatMessage(role: "user", content: TextPolishingPrompt.transcriptMessage(text))
@@ -204,13 +152,6 @@ final class TextPolisher {
         ))
         guard !output.isEmpty else { throw TextPolishingError.emptyResponse }
         return output
-    }
-
-    private func route(_ engine: PolishingEngine) -> (TextGenerating, String) {
-        switch engine {
-        case .ollama(let name): (ollama, name)
-        case .builtIn: (builtIn, BuiltInTextModel.repositoryID)
-        }
     }
 
     private static func systemMessage(
@@ -243,21 +184,4 @@ enum TextPolishingError: LocalizedError {
         case .emptyResponse: "Text polishing returned no text"
         }
     }
-}
-
-/// Where the built-in model comes from. The app downloads it with the runtime
-/// installer into its own Hugging Face cache; tests substitute a stub.
-struct TextModelStore {
-    /// The model downloads into the runtime's cache, so the runtime comes first.
-    var canDownload: @MainActor () -> Bool
-    var isInstalled: @MainActor () -> Bool
-    var download: @MainActor (@escaping @MainActor @Sendable (RuntimeInstallProgress) -> Void) async throws -> Void
-
-    static let live = TextModelStore(
-        canDownload: { RuntimeLocator.currentState().isReady },
-        isInstalled: { RuntimeLocator.isModelInstalled(BuiltInTextModel.repositoryID) },
-        download: { onProgress in
-            _ = try await RuntimeInstaller.install(modelID: BuiltInTextModel.repositoryID, onProgress: onProgress)
-        }
-    )
 }

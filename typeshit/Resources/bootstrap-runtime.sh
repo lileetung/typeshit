@@ -1,7 +1,7 @@
 #!/bin/zsh
 set -euo pipefail
 
-APP_SUPPORT="${WIZARDSCROLL_APP_SUPPORT:-$HOME/Library/Application Support/WizardScroll}"
+APP_SUPPORT="${TYPESHIT_APP_SUPPORT:-$HOME/Library/Application Support/typeshit}"
 RUNTIME_DIR="$APP_SUPPORT/runtime"
 VENV_DIR="$RUNTIME_DIR/.venv"
 TOOLS_DIR="$RUNTIME_DIR/bin"
@@ -9,12 +9,12 @@ HF_HOME_DIR="$APP_SUPPORT/Models/huggingface"
 MODEL_ID="${1:-moona3k/mlx-qwen3-asr-0.6b-4bit}"
 # Bump with every package change. RuntimeLocator.runtimeVersion must match,
 # so existing installs upgrade their packages on the next launch.
-RUNTIME_VERSION="2"
+RUNTIME_VERSION="3"
 
 mkdir -p "$RUNTIME_DIR" "$TOOLS_DIR" "$HF_HOME_DIR"
 if [[ "$(/bin/cat "$RUNTIME_DIR/.ready" 2>/dev/null)" != "$RUNTIME_VERSION" || ! -x "$VENV_DIR/bin/python3" ]]; then
 /bin/rm -f "$RUNTIME_DIR/.ready"
-echo 'WIZARDSCROLL_PROGRESS {"stage":"runtime"}'
+echo 'TYPESHIT_PROGRESS {"stage":"runtime"}'
 
 if [[ -x "$TOOLS_DIR/uv" ]]; then
     UV_BIN="$TOOLS_DIR/uv"
@@ -39,8 +39,8 @@ else
     echo "Reusing the existing isolated environment."
 fi
 
-echo "Installing the MLX speech and text runtime…"
-"$UV_BIN" pip install --python "$VENV_DIR/bin/python3" "mlx-qwen3-asr==0.4.4" "mlx-lm==0.32.0"
+echo "Installing the MLX speech runtime…"
+"$UV_BIN" pip install --python "$VENV_DIR/bin/python3" "mlx-qwen3-asr==0.4.4"
 print -r -- "$RUNTIME_VERSION" > "$RUNTIME_DIR/.ready"
 fi
 
@@ -57,7 +57,7 @@ from tqdm.auto import tqdm
 
 
 def emit_progress(stage, completed=None, total=None):
-    print("WIZARDSCROLL_PROGRESS " + json.dumps({
+    print("TYPESHIT_PROGRESS " + json.dumps({
         "stage": stage, "completed": completed, "total": total
     }), flush=True)
 
@@ -90,4 +90,4 @@ snapshot_download(repo_id=sys.argv[1], tqdm_class=DownloadProgress)
 emit_progress("complete")
 PY
 
-echo "Local Qwen runtime is ready."
+echo "Local speech runtime is ready."

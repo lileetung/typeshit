@@ -7,10 +7,10 @@ PROJECT_DIR="${SCRIPT_DIR:h}"
 BUILD_DIR="$PROJECT_DIR/.build/dmg"
 STAGING_DIR="$BUILD_DIR/staging"
 DIST_DIR="$PROJECT_DIR/dist"
-APP_PATH="$BUILD_DIR/Build/Products/Release/WizardScroll.app"
-RELEASE_VERSION="${WIZARDSCROLL_VERSION:-1.0.1}"
-DMG_PATH="$DIST_DIR/WizardScroll-$RELEASE_VERSION.dmg"
-ZIP_PATH="$BUILD_DIR/WizardScroll-$RELEASE_VERSION.zip"
+APP_PATH="$BUILD_DIR/Build/Products/Release/typeshit.app"
+RELEASE_VERSION="${TYPESHIT_VERSION:-1.0.0}"
+DMG_PATH="$DIST_DIR/typeshit-$RELEASE_VERSION.dmg"
+ZIP_PATH="$BUILD_DIR/typeshit-$RELEASE_VERSION.zip"
 SIGNING_IDENTITY="${SIGNING_IDENTITY:-}"
 NOTARY_PROFILE="${NOTARY_PROFILE:-}"
 
@@ -34,8 +34,8 @@ rm -rf "$BUILD_DIR"
 mkdir -p "$STAGING_DIR" "$DIST_DIR"
 
 xcodebuild \
-  -project "$PROJECT_DIR/WizardScroll.xcodeproj" \
-  -scheme WizardScroll \
+  -project "$PROJECT_DIR/typeshit.xcodeproj" \
+  -scheme typeshit \
   -configuration Release \
   -derivedDataPath "$BUILD_DIR" \
   CODE_SIGNING_ALLOWED=NO \
@@ -48,7 +48,7 @@ if [[ -n "$SIGNING_IDENTITY" ]]; then
     --force \
     --options runtime \
     --timestamp \
-    --entitlements "$PROJECT_DIR/WizardScroll/Resources/WizardScroll.entitlements" \
+    --entitlements "$PROJECT_DIR/typeshit/Resources/typeshit.entitlements" \
     --sign "$SIGNING_IDENTITY" \
     "$APP_PATH"
 else
@@ -56,7 +56,7 @@ else
   codesign \
     --force \
     --options runtime \
-    --entitlements "$PROJECT_DIR/WizardScroll/Resources/WizardScroll.entitlements" \
+    --entitlements "$PROJECT_DIR/typeshit/Resources/typeshit.entitlements" \
     --sign - \
     "$APP_PATH"
 fi
@@ -70,11 +70,11 @@ if [[ -n "$NOTARY_PROFILE" ]]; then
   xcrun stapler validate "$APP_PATH"
 fi
 
-ditto "$APP_PATH" "$STAGING_DIR/WizardScroll.app"
+ditto "$APP_PATH" "$STAGING_DIR/typeshit.app"
 ln -s /Applications "$STAGING_DIR/Applications"
 rm -f "$DMG_PATH"
 hdiutil create \
-  -volname "WizardScroll" \
+  -volname "typeshit" \
   -srcfolder "$STAGING_DIR" \
   -format UDZO \
   -ov \

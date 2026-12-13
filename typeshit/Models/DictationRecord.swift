@@ -55,7 +55,7 @@ final class DictationHistoryStore: ObservableObject {
 
     private func load() {
         guard let data = try? Data(contentsOf: fileURL),
-              let decoded = try? JSONDecoder.wizardscroll.decode([DictationRecord].self, from: data) else { return }
+              let decoded = try? JSONDecoder.typeshit.decode([DictationRecord].self, from: data) else { return }
         records = Array(decoded.prefix(maximumCount))
         if decoded.count > maximumCount { save() }
     }
@@ -66,7 +66,7 @@ final class DictationHistoryStore: ObservableObject {
                 at: fileURL.deletingLastPathComponent(),
                 withIntermediateDirectories: true
             )
-            let data = try JSONEncoder.wizardscroll.encode(records)
+            let data = try JSONEncoder.typeshit.encode(records)
             try data.write(to: fileURL, options: .atomic)
         } catch {
             NSLog("Unable to save dictation history: %@", error.localizedDescription)
@@ -75,7 +75,7 @@ final class DictationHistoryStore: ObservableObject {
 }
 
 private extension JSONEncoder {
-    static var wizardscroll: JSONEncoder {
+    static var typeshit: JSONEncoder {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
@@ -84,7 +84,7 @@ private extension JSONEncoder {
 }
 
 private extension JSONDecoder {
-    static var wizardscroll: JSONDecoder {
+    static var typeshit: JSONDecoder {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         return decoder

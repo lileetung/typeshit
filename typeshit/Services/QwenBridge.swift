@@ -5,24 +5,10 @@ struct ASRResult {
     let language: String
 }
 
-struct ChatMessage: Codable, Equatable {
-    let role: String
-    let content: String
-}
-
-/// Generates text with a local model. The app uses `QwenBridge`; tests stub it.
+/// Runs the bundled Python bridge, which keeps Qwen3-ASR loaded on MLX
+/// between requests.
 @MainActor
-protocol TextGenerating: AnyObject {
-    /// Loads the model and computes the state after `messages`, the system
-    /// prompt, so a later request that starts with them skips that work.
-    func prepareTextModel(_ model: String, messages: [ChatMessage]) async throws
-    func generateText(messages: [ChatMessage], model: String, maxTokens: Int) async throws -> String
-}
-
-/// Runs the bundled Python bridge, which keeps Qwen3-ASR and the selected
-/// Qwen text model loaded on MLX between requests.
-@MainActor
-final class QwenBridge: TextGenerating {
+final class QwenBridge {
     private struct Request: Encodable {
         let id: String
         let type: String
@@ -30,13 +16,6 @@ final class QwenBridge: TextGenerating {
         var model: String
         var language: String?
         var context: String?
-        var messages: [ChatMessage]?
-        var maxTokens: Int?
-
-        enum CodingKeys: String, CodingKey {
-            case id, type, audio, model, language, context, messages
-            case maxTokens = "max_tokens"
-        }
     }
 
     private struct Response: Decodable {
@@ -71,27 +50,6 @@ final class QwenBridge: TextGenerating {
         guard response.type == "transcript", let text = response.text else { throw RuntimeError.invalidResponse }
         NSLog("Qwen ASR completed: %ld characters", text.count)
         return ASRResult(text: text, language: response.language ?? "Unknown")
-    }
-
-    func prepareTextModel(_ model: String, messages: [ChatMessage]) async throws {
-        _ = try await send(Request(
-            id: UUID().uuidString,
-            type: "prepare_text_model",
-            model: model,
-            messages: messages
-        ))
-    }
-
-    func generateText(messages: [ChatMessage], model: String, maxTokens: Int) async throws -> String {
-        let response = try await send(Request(
-            id: UUID().uuidString,
-            type: "polish",
-            model: model,
-            messages: messages,
-            maxTokens: maxTokens
-        ))
-        guard response.type == "polished", let text = response.text else { throw RuntimeError.invalidResponse }
-        return text
     }
 
     func shutdown() {

@@ -6,10 +6,10 @@ import Foundation
 struct EnvironmentStatus: Equatable {
     var runtimeReady = false
     var selectedASRModelReady = false
-    var builtInTextModelReady = false
-    var ollamaInstalled = false
-    var ollamaRunning = false
-    var isCheckingOllama = true
+    /// Strata Menu is installed, so typeshit can start Strata itself.
+    var strataLauncherInstalled = false
+    var strataRunning = false
+    var isCheckingStrata = true
 }
 
 @MainActor
@@ -59,7 +59,7 @@ final class AppState: ObservableObject {
     }
 
     @Published private(set) var phase: Phase = .idle {
-        didSet { NSLog("WizardScroll phase: %@", phase.title) }
+        didSet { NSLog("typeshit phase: %@", phase.title) }
     }
     @Published private(set) var runtimeState: RuntimeState = RuntimeLocator.currentState()
     @Published private(set) var lastTranscript = ""
@@ -79,52 +79,32 @@ final class AppState: ObservableObject {
     @Published private(set) var preparingASRModel: ASRModel?
     @Published private(set) var asrModelDownloadProgress: RuntimeInstallProgress?
     @Published private(set) var asrModelDownloadError = ""
-    @Published private(set) var ollamaModels: [OllamaModel] = []
-    @Published private(set) var isDownloadingTextModel = false
-    @Published private(set) var textModelDownloadProgress: RuntimeInstallProgress?
-    @Published private(set) var textModelDownloadError = ""
+    @Published private(set) var strataModels: [StrataModel] = []
+    @Published private(set) var isStartingStrata = false
+    @Published private(set) var strataStartError = ""
     @Published private(set) var environmentStatus = EnvironmentStatus()
     @Published private(set) var shortcutError = ""
 
     let settings: AppSettings
     let history = DictationHistoryStore()
 
-    var selectedOllamaModel: OllamaModel? {
-        ollamaModels.first { $0.name == settings.ollamaModel } ?? OllamaModel.preferred(in: ollamaModels)
-    }
-
-    /// The user's Ollama models come first, so WizardScroll does not download
-    /// another copy of a model they already have. The built-in model is the
-    /// fallback when Ollama has none, or is not reachable.
-    var polishingEngine: PolishingEngine? {
-        if let model = selectedOllamaModel { return .ollama(model.name) }
-        return environmentStatus.builtInTextModelReady ? .builtIn : nil
-    }
-
-    /// The built-in model is needed only without Ollama, or when Ollama runs
-    /// but has no local text model. An Ollama that is installed but not yet
-    /// running is opened instead.
-    var needsBuiltInTextModel: Bool {
-        guard !environmentStatus.isCheckingOllama else { return false }
-        if environmentStatus.ollamaRunning { return ollamaModels.isEmpty }
-        return !environmentStatus.ollamaInstalled
+    /// The model that polishes transcripts; nil while Strata is not running.
+    var strataModel: StrataModel? {
+        StrataModel.preferred(in: strataModels)
     }
 
     private let recorder = AudioRecorder()
     private let hotKey = GlobalHotKey()
     private let asr: QwenBridge
     private let polisher: TextPolisher
-    private let ollama: OllamaClient
-    private let isOllamaInstalled: () -> Bool
-    private let textModelStore: TextModelStore
+    private let strata: StrataClient
+    private let strataLauncher: StrataLauncher
     private let paster = AccessibilityPaster()
     private var targetApplication: String?
     private var didStart = false
     private var didAttemptAutomaticRuntimeInstall = false
     private var automaticASRModelAttempts: Set<ASRModel> = []
     private var phaseResetTask: Task<Void, Never>?
-    private var textModelDownloadTask: Task<Void, Never>?
-    private var didAttemptAutomaticTextModelDownload = false
     private var shortcutObserver: AnyCancellable?
     private var isHotKeySuspended = false
     private var isStartingRecording = false
@@ -143,18 +123,14 @@ final class AppState: ObservableObject {
 
     init(
         settings: AppSettings? = nil,
-        builtInGenerator: TextGenerating? = nil,
-        ollama: OllamaClient = OllamaClient(),
-        isOllamaInstalled: @escaping () -> Bool = { OllamaClient.isInstalled },
-        textModelStore: TextModelStore = .live
+        strata: StrataClient = StrataClient(),
+        strataLauncher: StrataLauncher = .live
     ) {
         self.settings = settings ?? AppSettings()
-        let bridge = QwenBridge()
-        asr = bridge
-        self.ollama = ollama
-        self.isOllamaInstalled = isOllamaInstalled
-        polisher = TextPolisher(builtIn: builtInGenerator ?? bridge, ollama: ollama)
-        self.textModelStore = textModelStore
+        asr = QwenBridge()
+        self.strata = strata
+        self.strataLauncher = strataLauncher
+        polisher = TextPolisher(generator: strata)
     }
 
     func start() {
@@ -256,7 +232,6 @@ final class AppState: ObservableObject {
 
     func shutdown() {
         phaseResetTask?.cancel()
-        textModelDownloadTask?.cancel()
         hotKey.unregister()
         recorder.cancel()
         asr.shutdown()
@@ -298,9 +273,7 @@ final class AppState: ObservableObject {
         refreshPermissions()
         environmentStatus.runtimeReady = newRuntimeState.isReady
         environmentStatus.selectedASRModelReady = RuntimeLocator.isModelInstalled(settings.asrModel.modelID)
-        environmentStatus.builtInTextModelReady = textModelStore.isInstalled()
-        environmentStatus.ollamaInstalled = isOllamaInstalled()
-        environmentStatus.isCheckingOllama = true
+        environmentStatus.strataLauncherInstalled = strataLauncher.isInstalled()
 
         if autoInstallManagedComponents,
            !didAttemptAutomaticRuntimeInstall,
@@ -312,56 +285,19 @@ final class AppState: ObservableObject {
             ensureSelectedASRModelAvailable()
         }
 
-        Task {
-            await checkOllama()
-            if autoInstallManagedComponents,
-               environmentStatus.ollamaInstalled,
-               !environmentStatus.ollamaRunning {
-                openOllama()
-            }
-            ensureBuiltInTextModelAvailable()
-        }
+        // Strata is not started here: it holds about 20 GB, so it starts only
+        // when the user dictates or asks for it in Settings.
+        Task { await checkStrata() }
     }
 
-    private func checkOllama() async {
+    private func checkStrata() async {
         do {
-            ollamaModels = try await ollama.availableModels()
-            environmentStatus.ollamaRunning = true
+            strataModels = try await strata.availableModels()
         } catch {
-            ollamaModels = []
-            environmentStatus.ollamaRunning = false
+            strataModels = []
         }
-        environmentStatus.isCheckingOllama = false
-    }
-
-    /// Downloads the built-in model when nothing else can polish. `retry`
-    /// allows another attempt after a failure; `userRequested` downloads it
-    /// even though Ollama is installed.
-    func ensureBuiltInTextModelAvailable(retry: Bool = false, userRequested: Bool = false) {
-        if retry { textModelDownloadError = "" }
-        environmentStatus.builtInTextModelReady = textModelStore.isInstalled()
-        guard !environmentStatus.builtInTextModelReady, textModelStore.canDownload() else { return }
-        guard !isDownloadingTextModel else { return }
-        guard userRequested || needsBuiltInTextModel else { return }
-        guard retry || userRequested || !didAttemptAutomaticTextModelDownload else { return }
-        didAttemptAutomaticTextModelDownload = true
-        isDownloadingTextModel = true
-        textModelDownloadProgress = nil
-        textModelDownloadError = ""
-        textModelDownloadTask = Task { [weak self] in
-            guard let self else { return }
-            do {
-                try await textModelStore.download { [weak self] progress in
-                    self?.textModelDownloadProgress = progress
-                }
-            } catch {
-                textModelDownloadError = error.localizedDescription
-            }
-            isDownloadingTextModel = false
-            textModelDownloadTask = nil
-            textModelDownloadProgress = nil
-            refreshEnvironment()
-        }
+        environmentStatus.strataRunning = !strataModels.isEmpty
+        environmentStatus.isCheckingStrata = false
     }
 
     func installRuntime() {
@@ -409,16 +345,39 @@ final class AppState: ObservableObject {
         }
     }
 
-    func openOllama() {
-        guard let applicationURL = OllamaClient.applicationURL else { return }
-        NSWorkspace.shared.open(applicationURL)
+    /// Starts Strata through Strata Menu. Dictations paste the raw transcript
+    /// until it answers; then a warm-up request reads the weights polishing
+    /// needs, so the next dictation does not wait for them.
+    func startStrata() {
+        guard !isStartingStrata, environmentStatus.strataLauncherInstalled else { return }
+        isStartingStrata = true
+        strataStartError = ""
+        LocalDiagnostics.append("Starting Strata")
         Task {
-            // Ollama takes a few seconds to start its local service.
-            for _ in 0..<10 {
-                try? await Task.sleep(for: .seconds(1))
-                if (try? await ollama.availableModels()) != nil { break }
+            do {
+                try await strataLauncher.start()
+                // The helper also returns at once when another start is
+                // already under way, so wait for the API itself.
+                let deadline = Date.now.addingTimeInterval(300)
+                await checkStrata()
+                while !environmentStatus.strataRunning, Date.now < deadline {
+                    try await Task.sleep(for: .seconds(2))
+                    await checkStrata()
+                }
+                if !environmentStatus.strataRunning {
+                    strataStartError = "Strata did not answer within 5 minutes"
+                }
+            } catch {
+                strataStartError = error.localizedDescription
+                await checkStrata()
             }
-            refreshEnvironment()
+            isStartingStrata = false
+            if strataStartError.isEmpty {
+                LocalDiagnostics.append("Strata is running")
+                prepareStrata(targetApplication: nil)
+            } else {
+                LocalDiagnostics.append("Strata start failed: \(strataStartError)")
+            }
         }
     }
 
@@ -458,7 +417,7 @@ final class AppState: ObservableObject {
                 let frontmostApplication = NSWorkspace.shared.frontmostApplication
                 targetApplication = frontmostApplication?.localizedName
                 paster.prepareForInsertion(into: frontmostApplication)
-                prepareTextModel()
+                prepareStrata(targetApplication: targetApplication)
                 lastFailureDetail = ""
                 LocalDiagnostics.append("Recording started; target=\(targetApplication ?? "unknown")")
                 try recorder.start { [weak self] level in
@@ -485,7 +444,6 @@ final class AppState: ObservableObject {
 
         phase = .transcribing
         let currentSettings = settings.snapshot
-        let polishingEngine = polishingEngine
         let appName = targetApplication
 
         Task {
@@ -507,28 +465,30 @@ final class AppState: ObservableObject {
                 var note: String?
 
                 phase = .polishing
-                if let polishingEngine {
+                if let polishingModel = strataModel {
                     let polishingStartedAt = Date.now
                     do {
                         finalText = try await polisher.polish(
                             rawText,
-                            engine: polishingEngine,
+                            model: polishingModel.id,
                             instructions: currentSettings.polishingPrompt,
                             targetApplication: appName,
                             vocabulary: currentSettings.vocabulary
                         )
                         wasPolished = true
                         let seconds = Date.now.timeIntervalSince(polishingStartedAt)
-                        LocalDiagnostics.append("Polishing completed in \(String(format: "%.1f", seconds)) s; model=\(polishingEngine.title)")
+                        LocalDiagnostics.append("Polishing completed in \(String(format: "%.1f", seconds)) s; model=\(polishingModel.id)")
                     } catch {
-                        note = "Local text polishing failed; inserted raw transcript."
+                        note = "Polishing with Strata failed; inserted raw transcript."
                         LocalDiagnostics.append("Polishing failed: \(error.localizedDescription)")
-                        // Ollama may have quit; recheck so the next dictation
-                        // reopens it or falls back to the built-in model.
+                        // Strata may have been stopped; recheck so the next
+                        // dictation starts it again.
                         refreshEnvironment()
                     }
                 } else {
-                    note = "Text model is not ready; inserted raw transcript."
+                    note = isStartingStrata
+                        ? "Strata is still starting; inserted raw transcript."
+                        : "Strata is not running; inserted raw transcript."
                 }
 
                 // Keep the recognized text before attempting the macOS paste.
@@ -585,23 +545,26 @@ final class AppState: ObservableObject {
         }
     }
 
-    /// Loads the text model and reads the system prompt for this destination
-    /// app while the user speaks, so polishing does not wait for either. Both
-    /// stay cached in the bridge, so repeat dictations skip this work.
-    private func prepareTextModel() {
-        guard let engine = polishingEngine else { return }
+    /// Gets Strata ready while the user speaks: starts it when it is not
+    /// running, and otherwise sends the polishing prompt for this destination
+    /// app ahead of the transcript.
+    private func prepareStrata(targetApplication: String?) {
         let currentSettings = settings.snapshot
-        let appName = targetApplication
         Task {
+            await checkStrata()
+            guard let model = strataModel else {
+                startStrata()
+                return
+            }
             do {
                 try await polisher.prepare(
-                    engine,
+                    model: model.id,
                     instructions: currentSettings.polishingPrompt,
-                    targetApplication: appName,
+                    targetApplication: targetApplication,
                     vocabulary: currentSettings.vocabulary
                 )
             } catch {
-                LocalDiagnostics.append("Text model preparation failed: \(error.localizedDescription)")
+                LocalDiagnostics.append("Strata warm-up failed: \(error.localizedDescription)")
             }
         }
     }
@@ -613,7 +576,7 @@ final class AppState: ObservableObject {
     private func fail(stage: String, message: String) {
         lastFailureDetail = "\(stage): \(message)"
         LocalDiagnostics.append(lastFailureDetail)
-        NSLog("WizardScroll failure: %@", lastFailureDetail)
+        NSLog("typeshit failure: %@", lastFailureDetail)
         phase = .failure(message)
     }
 
@@ -679,6 +642,11 @@ private enum LocalDiagnostics {
     }
 
     static func append(_ message: String) {
+        #if DEBUG
+        // Unit tests drive AppState with stubs; keep their events out of the
+        // log the installed app shares.
+        if NSClassFromString("XCTestCase") != nil { return }
+        #endif
         ensureFileExists()
         let timestamp = ISO8601DateFormatter().string(from: .now)
         guard let data = "[\(timestamp)] \(message)\n".data(using: .utf8) else { return }
