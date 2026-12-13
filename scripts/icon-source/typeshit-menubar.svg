@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44">
 <!-- typeshit menu bar mark: fringe, round glasses and a finger over the lips. Black on transparent; macOS tints it. -->
-<path d="M7 6.5 L10.5 3.5 L13.5 6 L17 3 L20.5 5.5 L24 2.5 L27.5 5.5 L31 3 L34 6 L37 4" fill="none" stroke="#000" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="14.5" cy="14.5" r="6.2" fill="none" stroke="#000" stroke-width="2.6"/>
-<circle cx="29.5" cy="14.5" r="6.2" fill="none" stroke="#000" stroke-width="2.6"/>
-<path d="M21 14.0 Q22 12.0 23 14.0" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round"/>
-<path d="M18.8 24.6 Q13.8 24.4 13.8 27 Q13.8 29.6 18.8 29.4 Z" fill="#000"/>
-<path d="M25.2 24.6 Q30.2 24.4 30.2 27 Q30.2 29.6 25.2 29.4 Z" fill="#000"/>
-<rect x="20" y="19" width="4" height="18" rx="2" fill="#000"/>
-<rect x="18" y="33" width="13" height="10" rx="4" fill="#000"/>
+<path d="M6.5 13 L6.5 9 Q6.5 2 22 2 Q37.5 2 37.5 9 L37.5 13 L35 13 L35 10.5 L31.5 13 L28.5 9.5 L25.5 13 L22 9.5 L18.5 13 L15.5 9.5 L12.5 13 L9 10.5 L9 13 Z" fill="#000"/>
+<circle cx="14.5" cy="19.5" r="6" fill="none" stroke="#000" stroke-width="2.6"/>
+<circle cx="29.5" cy="19.5" r="6" fill="none" stroke="#000" stroke-width="2.6"/>
+<path d="M20.5 19 L23.5 19" stroke="#000" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M18.8 27.6 Q14.2 27.4 14.2 29.8 Q14.2 32.2 18.8 32 Z" fill="#000"/>
+<path d="M25.2 27.6 Q29.8 27.4 29.8 29.8 Q29.8 32.2 25.2 32 Z" fill="#000"/>
+<rect x="20" y="23" width="4" height="15" rx="2" fill="#000"/>
+<rect x="20" y="34.5" width="11" height="9" rx="3.5" fill="#000"/>
 </svg>
