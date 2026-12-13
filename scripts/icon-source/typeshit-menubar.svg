@@ -1,16 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="122 160 780 780">
-<!-- typeshit menu bar mark: the app icon's face and hand in one color. Black on transparent; macOS tints it. -->
-<defs>
-<mask id="face" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
-<circle cx="512" cy="460" r="290" fill="#fff"/>
-<g fill="#000"><ellipse cx="408" cy="400" rx="32" ry="48"/><ellipse cx="616" cy="400" rx="32" ry="48"/><ellipse cx="512" cy="604" rx="62" ry="40"/></g>
-<g fill="#000" stroke="#000" stroke-width="60" stroke-linejoin="round"><path d="M466 790 L474 572 Q476 532 512 532 Q548 532 550 572 L562 790 Z"/><rect x="456" y="730" width="196" height="196" rx="78"/><rect x="520" y="742" width="190" height="62" rx="31"/><rect x="520" y="806" width="190" height="62" rx="31"/><rect x="520" y="870" width="190" height="58" rx="29"/></g>
-</mask>
-<mask id="hand" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
-<g fill="#fff"><path d="M466 790 L474 572 Q476 532 512 532 Q548 532 550 572 L562 790 Z"/><rect x="456" y="730" width="196" height="196" rx="78"/><rect x="520" y="742" width="190" height="62" rx="31"/><rect x="520" y="806" width="190" height="62" rx="31"/><rect x="520" y="870" width="190" height="58" rx="29"/></g>
-<path d="M600 805 L690 805 M600 868 L690 868" stroke="#000" stroke-width="26" stroke-linecap="round"/><path d="M566 742 Q560 770 566 800" fill="none" stroke="#000" stroke-width="26" stroke-linecap="round"/>
-</mask>
-</defs>
-<rect x="0" y="0" width="1024" height="1024" fill="#000" mask="url(#face)"/>
-<rect x="0" y="0" width="1024" height="1024" fill="#000" mask="url(#hand)"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="160 160 704 704">
+<!-- typeshit menu bar mark: the pixel-art face in one color. Eyes, lips and the gap around the hand are holes; one cell is one point at 22 pt. -->
+<path fill="#000" d="M416 224h192v32h-192zM352 256h320v32h-320zM320 288h384v32h-384zM288 320h448v32h-448zM288 352h96v32h-96zM448 352h128v32h-128zM640 352h96v32h-96zM256 384h128v32h-128zM448 384h128v32h-128zM640 384h128v32h-128zM256 416h128v32h-128zM448 416h128v32h-128zM640 416h128v32h-128zM256 448h224v32h-224zM544 448h224v32h-224zM256 480h192v32h-192zM480 480h64v32h-64zM576 480h192v32h-192zM256 512h160v32h-160zM480 512h64v32h-64zM608 512h160v32h-160zM256 544h192v32h-192zM480 544h64v32h-64zM576 544h192v32h-192zM288 576h160v32h-160zM480 576h64v32h-64zM640 576h96v32h-96zM288 608h160v32h-160zM480 608h160v32h-160zM672 608h64v32h-64zM320 640h128v32h-128zM480 640h192v32h-192zM352 672h96v32h-96zM480 672h192v32h-192zM416 704h32v32h-32zM480 704h192v32h-192zM480 736h160v32h-160z"/>
 </svg>

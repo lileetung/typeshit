@@ -1,16 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-<!-- typeshit app icon: a shushing face, one finger over the lips. Flat shapes on a dark tile. -->
-<defs>
-<linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="924"><stop offset="0" stop-color="#3A3A40"/><stop offset="1" stop-color="#101012"/></linearGradient>
-<clipPath id="tile"><rect x="100" y="100" width="824" height="824" rx="185"/></clipPath>
-</defs>
-<g clip-path="url(#tile)">
-<rect x="100" y="100" width="824" height="824" fill="url(#bg)"/>
-<g transform="translate(512 482) scale(0.9) translate(-512 -512)">
-<circle cx="512" cy="460" r="290" fill="#FFC83D"/>
-<g fill="#16161A"><ellipse cx="408" cy="400" rx="32" ry="48"/><ellipse cx="616" cy="400" rx="32" ry="48"/><ellipse cx="512" cy="604" rx="62" ry="40"/></g>
-<g fill="#F5A21E"><path d="M466 790 L474 572 Q476 532 512 532 Q548 532 550 572 L562 790 Z"/><rect x="456" y="730" width="196" height="196" rx="78"/><rect x="520" y="742" width="190" height="62" rx="31"/><rect x="520" y="806" width="190" height="62" rx="31"/><rect x="520" y="870" width="190" height="58" rx="29"/></g>
-<path d="M600 805 L690 805 M600 868 L690 868" stroke="#D17F12" stroke-width="12" stroke-linecap="round"/><path d="M566 742 Q560 770 566 800" fill="none" stroke="#D17F12" stroke-width="12" stroke-linecap="round"/>
-</g>
-</g>
+<!-- typeshit app icon: a pixel-art shushing face on a 20 x 20 grid. A cell is 32 units, so the art lands on whole pixels at 32 px. -->
+<!-- Grid (K outline, Y face, S shade, L highlight, W eye glint, O hand, P hand shade, o fingertip light):
+....................
+.......KKKKKK.......
+.....KKYYYYYYKK.....
+....KLLYYYYYYYYK....
+...KLYYYYYYYYYYYK...
+...KLYWKYYYYWKYYK...
+..KYYYKKYYYYKKYYYK..
+..KYYYKKYYYYKKYYYK..
+..KYYYYYYKKYYYYYYK..
+..KYYYYYKoPKYYYYYK..
+..KYYYYKKOPKKYYYSK..
+..KYYYYYKOPKYYYSSK..
+...KYYYYKOPKKKSSK...
+...KYYYYKOOOOOKSK...
+....KYYYKOOOPPOK....
+.....KKYKOOOOOOK....
+.......KKOOOPPOK....
+........KPPPPPK.....
+.........KKKKK......
+....................
+-->
+<defs><linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="924"><stop offset="0" stop-color="#3A3A40"/><stop offset="1" stop-color="#101012"/></linearGradient></defs>
+<rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+<!-- Every cell in the outline color first, so no background shows through between colors. -->
+<path fill="#2A1A10" d="M416 224h192v32h-192zM352 256h320v32h-320zM320 288h384v32h-384zM288 320h448v32h-448zM288 352h448v32h-448zM256 384h512v32h-512zM256 416h512v32h-512zM256 448h512v32h-512zM256 480h512v32h-512zM256 512h512v32h-512zM256 544h512v32h-512zM288 576h448v32h-448zM288 608h448v32h-448zM320 640h384v32h-384zM352 672h352v32h-352zM416 704h288v32h-288zM448 736h224v32h-224zM480 768h160v32h-160z"/>
+<path fill="#FFC83D" d="M416 256h192v32h-192zM416 288h256v32h-256zM352 320h352v32h-352zM352 352h32v32h-32zM448 352h128v32h-128zM640 352h64v32h-64zM288 384h96v32h-96zM448 384h128v32h-128zM640 384h96v32h-96zM288 416h96v32h-96zM448 416h128v32h-128zM640 416h96v32h-96zM288 448h192v32h-192zM544 448h192v32h-192zM288 480h160v32h-160zM576 480h160v32h-160zM288 512h128v32h-128zM608 512h96v32h-96zM288 544h160v32h-160zM576 544h96v32h-96zM320 576h128v32h-128zM320 608h128v32h-128zM352 640h96v32h-96zM416 672h32v32h-32z"/>
+<path fill="#F0A01C" d="M704 512h32v32h-32zM672 544h64v32h-64zM640 576h64v32h-64zM672 608h32v32h-32z"/>
+<path fill="#FFE89A" d="M352 288h64v32h-64zM320 320h32v32h-32zM320 352h32v32h-32z"/>
+<path fill="#FFFFFF" d="M384 352h32v32h-32zM576 352h32v32h-32z"/>
+<path fill="#FFAE2E" d="M480 512h32v32h-32zM480 544h32v32h-32zM480 576h32v32h-32zM480 608h160v32h-160zM480 640h96v32h-96zM640 640h32v32h-32zM480 672h192v32h-192zM480 704h96v32h-96zM640 704h32v32h-32z"/>
+<path fill="#D9781A" d="M512 480h32v32h-32zM512 512h32v32h-32zM512 544h32v32h-32zM512 576h32v32h-32zM576 640h64v32h-64zM576 704h64v32h-64zM480 736h160v32h-160z"/>
+<path fill="#FFD07A" d="M480 480h32v32h-32z"/>
 </svg>
