@@ -6,7 +6,7 @@ import Foundation
 struct EnvironmentStatus: Equatable {
     var runtimeReady = false
     var selectedASRModelReady = false
-    /// Strata Menu is installed, so typeshit can start Strata itself.
+    /// enginebay is installed, so typeshit can start the local engine itself.
     var strataLauncherInstalled = false
     var strataRunning = false
     var isCheckingStrata = true
@@ -396,14 +396,14 @@ final class AppState: ObservableObject {
         }
     }
 
-    /// Starts Strata through Strata Menu. Dictations paste the raw transcript
+    /// Starts the local engine through enginebay. Dictations paste the raw transcript
     /// until it answers; then a warm-up request reads the weights polishing
     /// needs, so the next dictation does not wait for them.
     func startStrata() {
         guard !isStartingStrata, environmentStatus.strataLauncherInstalled else { return }
         isStartingStrata = true
         strataStartError = ""
-        LocalDiagnostics.append("Starting Strata")
+        LocalDiagnostics.append("Starting the local engine")
         Task {
             do {
                 try await strataLauncher.start()
@@ -416,7 +416,7 @@ final class AppState: ObservableObject {
                     await checkStrata()
                 }
                 if !environmentStatus.strataRunning {
-                    strataStartError = "Strata did not answer within 5 minutes"
+                    strataStartError = "The local engine did not answer within 5 minutes"
                 }
             } catch {
                 strataStartError = error.localizedDescription
@@ -424,10 +424,10 @@ final class AppState: ObservableObject {
             }
             isStartingStrata = false
             if strataStartError.isEmpty {
-                LocalDiagnostics.append("Strata is running")
+                LocalDiagnostics.append("The local engine is running")
                 prepareStrata(targetApplication: nil)
             } else {
-                LocalDiagnostics.append("Strata start failed: \(strataStartError)")
+                LocalDiagnostics.append("Local engine start failed: \(strataStartError)")
             }
         }
     }
@@ -534,7 +534,7 @@ final class AppState: ObservableObject {
                         let seconds = Date.now.timeIntervalSince(polishingStartedAt)
                         LocalDiagnostics.append("Polishing completed in \(String(format: "%.1f", seconds)) s; model=\(polishingModel.id)")
                     } catch {
-                        note = "Polishing with Strata failed; inserted raw transcript."
+                        note = "Polishing with the local engine failed; inserted raw transcript."
                         LocalDiagnostics.append("Polishing failed: \(error.localizedDescription)")
                         // Strata may have been stopped; recheck so the next
                         // dictation starts it again.
@@ -542,8 +542,8 @@ final class AppState: ObservableObject {
                     }
                 } else {
                     note = isStartingStrata
-                        ? "Strata is still starting; inserted raw transcript."
-                        : "Strata is not running; inserted raw transcript."
+                        ? "The local engine is still starting; inserted raw transcript."
+                        : "The local engine is not running; inserted raw transcript."
                 }
 
                 // Keep the recognized text before attempting the macOS paste.
@@ -619,7 +619,7 @@ final class AppState: ObservableObject {
                     vocabulary: currentSettings.vocabulary
                 )
             } catch {
-                LocalDiagnostics.append("Strata warm-up failed: \(error.localizedDescription)")
+                LocalDiagnostics.append("Local engine warm-up failed: \(error.localizedDescription)")
             }
         }
     }

@@ -175,7 +175,7 @@ struct DashboardView: View {
                         .foregroundStyle(.secondary)
                         .accessibilityIdentifier("text-model")
                     textModelAvailabilityIndicator
-                    modelSourceLabel("from Strata")
+                    modelSourceLabel("from the local engine")
                 }
                 strataStatus
                 Divider()
@@ -271,24 +271,24 @@ struct DashboardView: View {
         if appState.strataModel != nil {
             Image(systemName: "checkmark.circle.fill")
                 .foregroundStyle(.green)
-                .accessibilityLabel("Strata running")
+                .accessibilityLabel("Local engine running")
                 .accessibilityIdentifier("text-model-ready")
-                .help("Strata is running")
+                .help("The local engine is running")
         } else if appState.isStartingStrata {
             ProgressView()
                 .controlSize(.small)
-                .accessibilityLabel("Starting Strata")
+                .accessibilityLabel("Starting the local engine")
                 .accessibilityIdentifier("text-model-preparing")
         } else if !appState.strataStartError.isEmpty {
             Image(systemName: "exclamationmark.circle.fill")
                 .foregroundStyle(.orange)
-                .accessibilityLabel("Strata did not start")
+                .accessibilityLabel("The local engine did not start")
                 .help(appState.strataStartError)
         }
     }
 
-    /// Strata runs only while it is needed, so a stopped Strata is a normal
-    /// state rather than a fault.
+    /// The local engine (Splash or Strata, run by enginebay) runs only while it
+    /// is needed, so a stopped engine is a normal state rather than a fault.
     @ViewBuilder
     private var strataStatus: some View {
         let status = appState.environmentStatus
@@ -296,25 +296,25 @@ struct DashboardView: View {
             HStack {
                 Group {
                     if appState.isStartingStrata {
-                        Text("Starting Strata… Dictations paste the raw transcript until it is ready.")
+                        Text("Starting the local engine… Dictations paste the raw transcript until it is ready.")
                     } else if !appState.strataStartError.isEmpty {
                         Text(appState.strataStartError)
                             .foregroundStyle(.orange)
                             .lineLimit(3)
                             .help(appState.strataStartError)
                     } else if status.isCheckingStrata {
-                        Text("Checking Strata…")
+                        Text("Checking the local engine…")
                     } else if status.strataLauncherInstalled {
-                        Text("Strata is not running. It starts when you dictate.")
+                        Text("The local engine is not running. It starts when you dictate.")
                     } else {
-                        Text("Strata is not running, and Strata Menu is not installed to start it.")
+                        Text("The local engine is not running, and enginebay is not installed to start it.")
                     }
                 }
                 .font(.caption).foregroundStyle(.secondary)
                 .accessibilityIdentifier("strata-status")
                 Spacer()
                 if status.strataLauncherInstalled, !appState.isStartingStrata, !status.isCheckingStrata {
-                    Button("Start Strata") { appState.startStrata() }
+                    Button("Start Engine") { appState.startStrata() }
                         .accessibilityIdentifier("start-strata")
                 }
             }
@@ -356,7 +356,7 @@ struct DashboardView: View {
 
                     Divider()
                     environmentRow(
-                        title: "Text polishing with Strata",
+                        title: "Text polishing with the local engine",
                         detail: polishingModelEnvironmentDetail,
                         ready: isPolishingAvailable
                     ) {
@@ -364,7 +364,7 @@ struct DashboardView: View {
                            appState.environmentStatus.strataLauncherInstalled,
                            !appState.environmentStatus.isCheckingStrata,
                            !appState.isStartingStrata {
-                            Button("Start Strata") { appState.startStrata() }
+                            Button("Start Engine") { appState.startStrata() }
                         }
                     }
 
@@ -578,12 +578,12 @@ struct DashboardView: View {
 
     private var polishingModelEnvironmentDetail: String {
         let status = appState.environmentStatus
-        if let model = appState.strataModel { return "Using \(model.id) in Strata" }
-        if appState.isStartingStrata { return "Starting Strata…" }
+        if let model = appState.strataModel { return "Using \(model.id) on the local engine" }
+        if appState.isStartingStrata { return "Starting the local engine…" }
         if !appState.strataStartError.isEmpty { return appState.strataStartError }
-        if status.isCheckingStrata { return "Checking Strata…" }
-        if status.strataLauncherInstalled { return "Strata is not running; it starts when you dictate" }
-        return "Strata is not running, and Strata Menu is not installed to start it"
+        if status.isCheckingStrata { return "Checking the local engine…" }
+        if status.strataLauncherInstalled { return "The local engine is not running; it starts when you dictate" }
+        return "The local engine is not running, and enginebay is not installed to start it"
     }
 
     private func environmentRow<Action: View>(

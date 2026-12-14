@@ -338,7 +338,7 @@ final class TextPolishingPromptTests: XCTestCase {
     }
 
     @MainActor
-    func testWithoutStrataMenuStrataIsNeverStarted() async throws {
+    func testWithoutLauncherTheEngineIsNeverStarted() async throws {
         try await withTemporaryDefaults { defaults in
             let stub = StubStrata(running: false, launcherInstalled: false)
             let state = makeState(stub, defaults: defaults)

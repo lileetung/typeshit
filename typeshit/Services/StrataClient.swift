@@ -1,24 +1,25 @@
 import Foundation
 
-/// A model the local Strata server reports at `/v1/models`.
+/// A model the local engine (Splash or Strata) reports at `/v1/models`.
 struct StrataModel: Decodable, Identifiable, Equatable {
     let id: String
 
-    /// Shown before Strata has answered, when the served model id is unknown.
+    /// Shown before the engine has answered, when the served model id is unknown.
     static let expectedTitle = "Qwen4-35B-A3B"
 
-    /// Strata serves one model at a time. Prefer Qwen4, which the polishing
+    /// The engine serves one model at a time. Prefer Qwen4, which the polishing
     /// prompt is written for, should the server ever list more than one.
     static func preferred(in models: [StrataModel]) -> StrataModel? {
         models.first { $0.id.lowercased().contains("qwen4") } ?? models.first
     }
 }
 
-/// Talks to the local Strata server, which serves Qwen4-35B-A3B on this Mac
-/// through an OpenAI-compatible API.
+/// Talks to the local engine, Splash or Strata as selected in enginebay, which
+/// serves Qwen4-35B-A3B on this Mac through an OpenAI-compatible API.
 @MainActor
 final class StrataClient: TextGenerating {
-    /// The port in Strata's run config, shared with Strata Menu, pi and Hermes.
+    /// The port in Strata's run config, shared with enginebay, pi and Hermes.
+    /// enginebay serves either Splash or Strata here, under the same model id.
     nonisolated static let port = 41817
 
     private struct ModelsResponse: Decodable {
@@ -109,9 +110,10 @@ final class StrataClient: TextGenerating {
     }
 }
 
-/// Starts Strata with the Strata Menu app's command-line mode, the same path
-/// its menu and pi's `/strata` take, so the server keeps running after
-/// typeshit quits and Strata Menu shows it as running.
+/// Starts the local engine with the enginebay app's command-line mode (the
+/// engine selected there, Splash or Strata), the same path its menu and pi's
+/// `/engine` take, so the server keeps running after typeshit quits and
+/// enginebay shows it as running.
 struct StrataLauncher {
     var isInstalled: () -> Bool
     /// Returns when the helper finishes: once the API answers, at once when
@@ -131,7 +133,7 @@ struct StrataLauncher {
             FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications"),
             URL(fileURLWithPath: "/Applications")
         ]
-        .map { $0.appendingPathComponent("Strata Menu.app/Contents/MacOS/StrataMenu") }
+        .map { $0.appendingPathComponent("enginebay.app/Contents/MacOS/enginebay") }
         .first { FileManager.default.isExecutableFile(atPath: $0.path) }
     }
 
@@ -176,10 +178,10 @@ enum StrataError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .unavailable: "Strata is not reachable at 127.0.0.1:\(StrataClient.port)"
-        case .requestFailed(let status): "Strata answered with HTTP \(status)"
-        case .launcherMissing: "Strata Menu is not installed"
-        case .startFailed(let output): output.isEmpty ? "Strata did not start" : "Strata did not start: \(output)"
+        case .unavailable: "The local engine is not reachable at 127.0.0.1:\(StrataClient.port)"
+        case .requestFailed(let status): "The local engine answered with HTTP \(status)"
+        case .launcherMissing: "enginebay is not installed"
+        case .startFailed(let output): output.isEmpty ? "The local engine did not start" : "The local engine did not start: \(output)"
         }
     }
 }
