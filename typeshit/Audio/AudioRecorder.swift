@@ -11,7 +11,12 @@ final class AudioRecorder {
         interleaved: false
     )!
 
-    private let engine = AVAudioEngine()
+    /// A new engine for every recording. An engine keeps the input device and
+    /// sample rate it first saw, so after a Bluetooth headset switches between
+    /// 24 kHz and 48 kHz or reconnects under a new device ID, a reused engine
+    /// reports a stale format and `installTap` raises an Objective-C exception.
+    /// Swift cannot catch it, and the app crashes soon after.
+    private var engine: AVAudioEngine?
     private var outputFile: AVAudioFile?
     private var outputURL: URL?
     private var levelHandler: ((Float) -> Void)?
@@ -28,17 +33,23 @@ final class AudioRecorder {
     }
 
     func start(levelHandler: @escaping (Float) -> Void) throws {
-        guard !engine.isRunning else { return }
+        guard engine?.isRunning != true else { return }
 
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent("typeshit", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let url = directory.appendingPathComponent(UUID().uuidString).appendingPathExtension("wav")
 
+        let engine = AVAudioEngine()
         let input = engine.inputNode
         let format = input.outputFormat(forBus: 0)
         guard format.sampleRate > 0, format.channelCount > 0 else {
             throw RecorderError.noInput
+        }
+        // installTap throws when the tap's sample rate differs from the
+        // hardware's, which happens if the device changes while starting.
+        guard input.inputFormat(forBus: 0).sampleRate == format.sampleRate else {
+            throw RecorderError.inputChanged
         }
 
         guard let converter = AVAudioConverter(from: format, to: Self.recordingFormat) else {
@@ -76,6 +87,7 @@ final class AudioRecorder {
         engine.prepare()
         do {
             try engine.start()
+            self.engine = engine
         } catch {
             input.removeTap(onBus: 0)
             outputFile = nil
@@ -87,9 +99,10 @@ final class AudioRecorder {
     }
 
     func stop() throws -> URL {
-        guard engine.isRunning, let url = outputURL else { throw RecorderError.notRecording }
+        guard let engine, engine.isRunning, let url = outputURL else { throw RecorderError.notRecording }
         engine.inputNode.removeTap(onBus: 0)
         engine.stop()
+        self.engine = nil
         outputFile = nil
         outputURL = nil
         levelHandler = nil
@@ -104,10 +117,11 @@ final class AudioRecorder {
     }
 
     func cancel() {
-        if engine.isRunning {
+        if let engine {
             engine.inputNode.removeTap(onBus: 0)
             engine.stop()
         }
+        engine = nil
         outputFile = nil
         levelHandler = nil
         if let outputURL { try? FileManager.default.removeItem(at: outputURL) }
@@ -169,6 +183,7 @@ final class AudioRecorder {
 enum RecorderError: LocalizedError {
     case noInput
     case unsupportedFormat
+    case inputChanged
     case notRecording
     case noAudioCaptured
 
@@ -176,6 +191,7 @@ enum RecorderError: LocalizedError {
         switch self {
         case .noInput: "No microphone input is available"
         case .unsupportedFormat: "The microphone format cannot be converted for speech recognition"
+        case .inputChanged: "The microphone changed while recording started. Try again."
         case .notRecording: "No recording is in progress"
         case .noAudioCaptured: "The microphone produced no audio. Check the live level bars and input device."
         }
