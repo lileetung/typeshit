@@ -171,6 +171,29 @@ final class AppSettings: ObservableObject {
         static let dictationMode = "dictationMode"
         static let dictationMouseButton = "dictationMouseButton"
         static let pausesMediaWhileRecording = "pausesMediaWhileRecording"
+        static let polishingBaseURL = "polishingBaseURL"
+        static let polishingModel = "polishingModel"
+        static let polishingAPIKey = "polishingAPIKey"
+    }
+
+    /// The OpenAI-compatible endpoint that polishes transcripts when none is set.
+    static let defaultPolishingBaseURL = "http://127.0.0.1:41817/v1"
+
+    /// Endpoint of the polishing model, e.g. `http://127.0.0.1:8000/v1`. Blank uses the default.
+    @Published var polishingBaseURL: String { didSet { defaults.set(polishingBaseURL, forKey: Key.polishingBaseURL) } }
+    /// Model id sent to the endpoint. Blank picks one from `/v1/models`.
+    @Published var polishingModel: String { didSet { defaults.set(polishingModel, forKey: Key.polishingModel) } }
+    /// Bearer token for endpoints that require one. Blank sends none.
+    @Published var polishingAPIKey: String { didSet { defaults.set(polishingAPIKey, forKey: Key.polishingAPIKey) } }
+
+    /// The configured endpoint, or the default when the field is blank or not a http(s) URL.
+    var resolvedPolishingBaseURL: URL {
+        var text = polishingBaseURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        while text.hasSuffix("/") { text.removeLast() }
+        if let url = URL(string: text), ["http", "https"].contains(url.scheme?.lowercased()), url.host != nil {
+            return url
+        }
+        return URL(string: Self.defaultPolishingBaseURL)!
     }
 
     @Published var dictationShortcut: DictationShortcut {
@@ -214,6 +237,9 @@ final class AppSettings: ObservableObject {
             rawValue: defaults.string(forKey: Key.dictationMouseButton) ?? ""
         ) ?? .off
         pausesMediaWhileRecording = defaults.object(forKey: Key.pausesMediaWhileRecording) as? Bool ?? true
+        polishingBaseURL = defaults.string(forKey: Key.polishingBaseURL) ?? ""
+        polishingModel = defaults.string(forKey: Key.polishingModel) ?? ""
+        polishingAPIKey = defaults.string(forKey: Key.polishingAPIKey) ?? ""
         asrModel = ASRModel(rawValue: defaults.string(forKey: Key.asrModel) ?? "") ?? .accurate
         // Chinese by default: Qwen3-ASR still keeps English words, and is less
         // likely to turn unclear audio into English. A saved language that is

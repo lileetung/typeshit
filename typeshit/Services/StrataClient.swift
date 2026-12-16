@@ -62,7 +62,8 @@ final class StrataClient: TextGenerating {
         let choices: [Choice]
     }
 
-    private let baseURL: URL
+    private(set) var baseURL: URL
+    private var apiKey = ""
     private let session: URLSession
 
     nonisolated init(session: URLSession = .shared, port: Int = StrataClient.port) {
@@ -70,10 +71,21 @@ final class StrataClient: TextGenerating {
         baseURL = URL(string: "http://127.0.0.1:\(port)/v1")!
     }
 
+    /// Points the client at another OpenAI-compatible endpoint.
+    func configure(baseURL: URL, apiKey: String) {
+        self.baseURL = baseURL
+        self.apiKey = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private func authorize(_ request: inout URLRequest) {
+        if !apiKey.isEmpty { request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization") }
+    }
+
     /// The models Strata serves. Throws when Strata is not running.
     func availableModels() async throws -> [StrataModel] {
         var request = URLRequest(url: baseURL.appendingPathComponent("models"))
         request.timeoutInterval = 3
+        authorize(&request)
         let (data, response) = try await session.data(for: request)
         try validate(response)
         return try JSONDecoder().decode(ModelsResponse.self, from: data).data
@@ -98,6 +110,7 @@ final class StrataClient: TextGenerating {
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.timeoutInterval = 120
+        authorize(&request)
         request.httpBody = try JSONEncoder().encode(ChatRequest(model: model, messages: messages, maxTokens: maxTokens))
         let (data, response) = try await session.data(for: request)
         try validate(response)
@@ -178,7 +191,7 @@ enum StrataError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .unavailable: "The local engine is not reachable at 127.0.0.1:\(StrataClient.port)"
+        case .unavailable: "The polishing endpoint is not reachable"
         case .requestFailed(let status): "The local engine answered with HTTP \(status)"
         case .launcherMissing: "enginebay is not installed"
         case .startFailed(let output): output.isEmpty ? "The local engine did not start" : "The local engine did not start: \(output)"
