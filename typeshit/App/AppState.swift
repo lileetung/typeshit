@@ -94,9 +94,13 @@ final class AppState: ObservableObject {
 
     /// The model that polishes transcripts; nil while Strata is not running.
     var strataModel: StrataModel? {
-        StrataModel.preferred(in: strataModels)
+        guard !strataModels.isEmpty else { return nil }
+        let chosen = settings.polishingModel.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !chosen.isEmpty { return StrataModel(id: chosen) }
+        return StrataModel.preferred(in: strataModels)
     }
 
+    private var endpointObserver: AnyCancellable?
     private let recorder = AudioRecorder()
     private let hotKey = GlobalHotKey()
     private let mouseButton = MouseButtonTrigger()
@@ -151,12 +155,26 @@ final class AppState: ObservableObject {
             .dropFirst()
             .removeDuplicates()
             .sink { [weak self] shortcut in self?.registerHotKey(shortcut) }
+        applyPolishingEndpoint()
+        endpointObserver = Publishers.CombineLatest3(
+            settings.$polishingBaseURL, settings.$polishingAPIKey, settings.$polishingModel
+        )
+        .dropFirst()
+        .debounce(for: .seconds(0.6), scheduler: DispatchQueue.main)
+        .sink { [weak self] _ in
+            self?.applyPolishingEndpoint()
+            Task { await self?.checkStrata() }
+        }
         registerMouseButton(settings.dictationMouseButton)
         mouseButtonObserver = settings.$dictationMouseButton
             .dropFirst()
             .removeDuplicates()
             .sink { [weak self] button in self?.registerMouseButton(button) }
         refreshEnvironment(autoInstallManagedComponents: true)
+    }
+
+    private func applyPolishingEndpoint() {
+        strata.configure(baseURL: settings.resolvedPolishingBaseURL, apiKey: settings.polishingAPIKey)
     }
 
     /// Releases the global shortcut so the shortcut recorder can capture any

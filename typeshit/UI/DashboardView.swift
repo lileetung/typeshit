@@ -175,9 +175,28 @@ struct DashboardView: View {
                         .foregroundStyle(.secondary)
                         .accessibilityIdentifier("text-model")
                     textModelAvailabilityIndicator
-                    modelSourceLabel("from the local engine")
+                    modelSourceLabel("from the API")
                 }
                 strataStatus
+                Divider()
+                settingRow("API URL", detail: "OpenAI-compatible, e.g. http://127.0.0.1:8000/v1") {
+                    TextField(AppSettings.defaultPolishingBaseURL, text: $settings.polishingBaseURL)
+                        .textFieldStyle(.roundedBorder)
+                        .frame(width: 260)
+                        .accessibilityIdentifier("polishing-base-url")
+                }
+                settingRow("Model ID", detail: "Blank picks the model the server lists") {
+                    TextField("e.g. local/qwen4-35b", text: $settings.polishingModel)
+                        .textFieldStyle(.roundedBorder)
+                        .frame(width: 260)
+                        .accessibilityIdentifier("polishing-model")
+                }
+                settingRow("API key", detail: "Optional; sent as a Bearer token") {
+                    SecureField("None", text: $settings.polishingAPIKey)
+                        .textFieldStyle(.roundedBorder)
+                        .frame(width: 260)
+                        .accessibilityIdentifier("polishing-api-key")
+                }
                 Divider()
                 settingRow(
                     "System prompt",
